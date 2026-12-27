@@ -156,7 +156,7 @@ export function Hero() {
               ))}
               <button type="button" className="control ml-auto max-md:ml-0" onClick={() => sort(algorithm)}>Shuffle</button>
             </div>
-            <p className="mt-2 max-w-[44ch] text-soft tabular-nums">
+            <p className="mt-2 max-w-[44ch] text-soft">
               <span className="dark:hidden">
                 Each line is one of my 36 projects, being sorted by its first commit. <Invite />
                 <span ref={progress} className="hidden whitespace-nowrap md:block" />

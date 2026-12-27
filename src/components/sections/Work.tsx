@@ -89,7 +89,7 @@ function Piece({ id, children }: { id: string; children: ReactNode }) {
       <h3 className="text-2xl md:text-3xl">{name}</h3>
       <div className="mt-4 grid items-center gap-x-6 md:grid-cols-[minmax(0,1fr)_auto]">
         <ProjectThread days={days} />
-        <p className="text-sm text-soft tabular-nums">{countCommits(commits)}, {formatSpan(days[0][0], days[days.length - 1][0])}</p>
+        <p className="text-sm text-soft">{countCommits(commits)}, {formatSpan(days[0][0], days[days.length - 1][0])}</p>
       </div>
       <div className="mt-8 grid gap-x-6 gap-y-8 md:mt-10 md:grid-cols-12">{children}</div>
     </article>

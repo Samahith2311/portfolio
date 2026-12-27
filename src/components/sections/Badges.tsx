@@ -21,7 +21,7 @@ export function Badges() {
                 {badges.map(({ title, date }) => (
                   <li key={title} className="flex items-baseline justify-between gap-6 border-t border-line py-2">
                     <span>{title}</span>
-                    <time className="shrink-0 text-sm text-soft tabular-nums">{date}</time>
+                    <time className="shrink-0 text-sm text-soft">{date}</time>
                   </li>
                 ))}
               </ul>

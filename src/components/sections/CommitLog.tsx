@@ -66,7 +66,7 @@ export function CommitLog() {
         </div>
         <div>
           <p className="min-h-[4.5rem] text-lg font-semibold md:hidden">{text}</p>
-          <p className="text-soft tabular-nums md:text-right">{where}</p>
+          <p className="text-soft md:text-right">{where}</p>
           <input
             type="range"
             min={0}

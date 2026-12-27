@@ -10,7 +10,7 @@ export function Journey() {
           {milestones.map(({ when, what, kind }, i) => (
             <li key={when} className="relative grid grid-cols-[3.5rem_minmax(0,1fr)] pb-8 last:pb-0 md:grid-cols-[3.5rem_9rem_minmax(0,1fr)]">
               <Rail kind={kind} last={i === milestones.length - 1} />
-              <time className="col-start-2 font-semibold tabular-nums">{when}</time>
+              <time className="col-start-2 font-semibold">{when}</time>
               <p className={`col-start-2 max-w-[52ch] md:col-start-3 ${kind === 'ahead' ? 'text-soft' : ''}`}>{what}</p>
             </li>
           ))}

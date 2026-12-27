@@ -75,7 +75,7 @@ export function AllProjects() {
                 <h3 className={project.id === 'handshake' ? 'text-accent' : ''}>{project.name}</h3>
                 <p className="text-soft max-md:order-1 max-md:col-span-2">{project.what}</p>
                 <ProjectThread days={project.days} className={`max-md:order-2 max-md:col-span-2 ${project.id === 'handshake' ? 'text-accent' : ''}`} />
-                <p className="text-right tabular-nums">
+                <p className="text-right">
                   {formatNumber(project.commits)}<span className="sr-only"> commits</span>
                 </p>
                 <p className="flex gap-x-4 max-md:order-3 max-md:col-span-2 md:justify-end">
