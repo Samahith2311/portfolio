@@ -1,5 +1,6 @@
 import { projects } from '../../data/projects.ts';
-import { commitGraph, emptyCurves, HANDSHAKE, SAMPLES, THREADS, weave, type CommitGraph, type Curves } from './shapes.ts';
+import { commits } from './commits.ts';
+import { commitGraph, dayRow, emptyCurves, HANDSHAKE, SAMPLES, THREADS, weave, type CommitGraph, type Curves } from './shapes.ts';
 import { recordSort, shuffled, type Algorithm, type SortRun } from './sorts.ts';
 
 const SORT_SECONDS = 5.2;
@@ -9,7 +10,7 @@ const GATHER_SECONDS = 0.75;
 /** Time to read the name, and for the browser to get the first frame on screen. */
 const HOLD_MS = 900;
 
-type Phase = 'idle' | 'gather' | 'sort' | 'grow' | 'morph';
+type Phase = 'opening' | 'idle' | 'gather' | 'sort' | 'grow' | 'morph';
 
 /** Boxes in canvas pixels that the drawing has to stay clear of or line up with. */
 export interface FieldLayout {
@@ -19,6 +20,14 @@ export interface FieldLayout {
   intro: { right: number; bottom: number };
   name: { text: string; font: (size: number) => string; size: number; left: number; baseline: number; capTop: number };
   labelFont: (weight: number, size: number) => string;
+}
+
+/** The piece of a thread that one commit stands for, in canvas pixels. */
+export interface Tile {
+  x: number;
+  top: number;
+  bottom: number;
+  width: number;
 }
 
 export interface FieldEvents {
@@ -82,6 +91,8 @@ export class ThreadField {
     private dark: boolean,
     private readonly calm: MediaQueryList,
     private readonly events: FieldEvents,
+    /** Leave the threads out until the opening has put them there. */
+    private readonly waitForOpening = false,
   ) {
     this.ctx = canvas.getContext('2d')!;
   }
@@ -134,7 +145,7 @@ export class ThreadField {
 
   /** The thread whose label or line is nearest to a point, or null when the point is off the drawing. */
   threadAt(x: number, y: number): number | null {
-    if (y < this.top - 28 || this.phase === 'morph') return null;
+    if (y < this.top - 28 || this.phase === 'morph' || this.phase === 'opening') return null;
     const label = this.labelBoxes.find((box) => x > box.left && x < box.right && y > box.top && y < box.bottom);
     if (label) return label.id;
     const s = this.sampleAt(y);
@@ -160,6 +171,47 @@ export class ThreadField {
     this.visible = false;
   }
 
+  /* ---------- opening ---------- */
+
+  /** Where each commit belongs, in the order of `commits`. In light they share out the thread, in dark they pile up on their day. */
+  tiles(): Tile[] {
+    const step = (this.bottom - this.top) / (SAMPLES - 1);
+    return commits.map(({ thread, day, at, of, nth }) => {
+      if (!this.dark) {
+        const share = (this.bottom - this.top) / projects[thread].commits;
+        return { x: this.px(thread), top: this.top + nth * share, bottom: this.top + (nth + 1) * share, width: this.targetWidth(thread, 0) };
+      }
+      const s = dayRow(day) + ((at + 0.5) / of - 0.5) * 5.2;
+      const half = Math.max(0.6, (2.6 * step) / of);
+      const y = this.top + s * step;
+      return { x: this.px(thread), top: y - half, bottom: y + half, width: this.graph.width[thread][Math.round(s)] };
+    });
+  }
+
+  get threadOpacity() { return this.dark ? 0.95 : 0.8; }
+
+  /** Dark: the graph is drawn down to the day of the last commit that landed. */
+  landed(count: number) {
+    if (this.phase !== 'opening' || !this.dark || !count) return;
+    this.grown = Math.min(1, (dayRow(commits[count - 1].day) + 3) / (SAMPLES - 1));
+    this.wake();
+  }
+
+  /** Every commit is in place, or the visitor skipped ahead. Carry on from the finished threads. */
+  endOpening() {
+    if (this.phase !== 'opening') return;
+    if (this.dark) {
+      this.grown = 1;
+      this.enter('idle');
+      return;
+    }
+    this.enter('gather', GATHER_SECONDS);
+    this.hold = setTimeout(() => this.release(), HOLD_MS);
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    this.paint();
+  }
+
   /* ---------- state ---------- */
 
   private get small() { return this.width < 760; }
@@ -171,11 +223,14 @@ export class ThreadField {
 
   private start() {
     this.started = true;
-    if (!this.calm.matches) this.hold = setTimeout(() => this.release(), HOLD_MS);
+    const still = this.calm.matches;
+    if (!still && !this.waitForOpening) this.hold = setTimeout(() => this.release(), HOLD_MS);
     this.top = this.restingTop;
     this.plan('quick');
-    const still = this.calm.matches;
-    if (this.dark) {
+    if (this.waitForOpening) {
+      this.pen = this.grown = 0;
+      this.phase = 'opening';
+    } else if (this.dark) {
       this.grown = still ? 1 : 0;
       this.enter(still ? 'idle' : 'grow');
     } else {
@@ -225,7 +280,7 @@ export class ThreadField {
   }
 
   private wake() {
-    if (!this.frame && this.visible && !this.hold) this.frame = requestAnimationFrame(this.step);
+    if (!this.frame && this.visible && !this.hold && (this.phase !== 'opening' || this.dark)) this.frame = requestAnimationFrame(this.step);
   }
 
   private step = (now: number) => {
@@ -247,14 +302,14 @@ export class ThreadField {
 
     const speed = this.phase === 'morph' ? 4.2 : this.phase === 'gather' ? 8 : 22;
     const ease = (rate: number) => (instant ? 1 : 1 - Math.exp(-dt * rate));
-    let moving = this.phase !== 'idle';
+    let moving = this.phase !== 'idle' && this.phase !== 'opening';
     const settle = (from: number, to: number, rate: number, near: number) => {
       if (Math.abs(to - from) > near) moving = true;
       return from + (to - from) * ease(rate);
     };
 
     this.top = settle(this.top, this.restingTop, speed, 0.3);
-    this.labels = settle(this.labels, this.phase === 'morph' || this.phase === 'gather' ? 0 : 1, 7, 0.01);
+    this.labels = settle(this.labels, this.phase === 'morph' || this.phase === 'gather' || this.phase === 'opening' ? 0 : 1, 7, 0.01);
     this.dim = settle(this.dim, this.picked === null ? 0 : 1, 14, 0.01);
     for (let id = 0; id < THREADS; id++) {
       const k = ease(this.phase === 'morph' ? speed * (0.75 + (0.6 * id) / THREADS) : speed);
@@ -299,16 +354,7 @@ export class ThreadField {
     ctx.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     ctx.clearRect(0, 0, this.width, this.height);
     if (!this.dark) this.paintGrid();
-    ctx.fillStyle = this.palette.ink;
-    for (let id = 0; id < THREADS; id++) {
-      if (id === HANDSHAKE || id === picked) continue;
-      ctx.globalAlpha = (this.dark ? 0.95 : 0.8) * (1 - this.dim * 0.75);
-      this.paintThread(id);
-    }
-    ctx.fillStyle = this.palette.accent;
-    ctx.globalAlpha = picked === null || picked === HANDSHAKE ? 1 : 1 - this.dim * 0.5;
-    this.paintThread(HANDSHAKE);
-    ctx.globalAlpha = 1;
+    if (this.dark || this.phase !== 'opening') this.paintThreads();
     if (picked !== null && picked !== HANDSHAKE) {
       ctx.fillStyle = this.palette.ink;
       this.paintThread(picked, 1.5);
@@ -324,6 +370,20 @@ export class ThreadField {
       if (this.dark) this.paintGraphLabels();
       else this.paintSortLabels();
     }
+    ctx.globalAlpha = 1;
+  }
+
+  private paintThreads() {
+    const { ctx, picked } = this;
+    ctx.fillStyle = this.palette.ink;
+    for (let id = 0; id < THREADS; id++) {
+      if (id === HANDSHAKE || id === picked) continue;
+      ctx.globalAlpha = this.threadOpacity * (1 - this.dim * 0.75);
+      this.paintThread(id);
+    }
+    ctx.fillStyle = this.palette.accent;
+    ctx.globalAlpha = picked === null || picked === HANDSHAKE ? 1 : 1 - this.dim * 0.5;
+    this.paintThread(HANDSHAKE);
     ctx.globalAlpha = 1;
   }
 
