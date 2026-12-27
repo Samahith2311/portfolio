@@ -12,8 +12,8 @@ export const phoneStops: readonly number[] = [...stops.slice(0, 2), HANDSHAKE];
 
 /* Distances are in stops: at 1 a thread is as near as the camera stops from it. Places across are in screen widths at that distance. */
 const APART = 2.4;
-const FLY = 1;
-const STAY = 0.7;
+const FLY = 0.8;
+const STAY = 1.1;
 const LEG = FLY + STAY;
 
 /** Where a thread hangs. `y` is the middle of its commits, and `drop` how much lower than the others it was hung. */
@@ -73,8 +73,8 @@ export function shotAt(way: number, places: readonly Place[], route: readonly nu
     /* It never quite stands still while there is something to read. */
     z: mix(from.z + (leg ? drift : 0), to.z, fly) + stay * drift,
     stop: leg,
-    focus: Math.min(clamp01((here - FLY + 0.22) / 0.2), last ? clamp01((0.66 - stay) / 0.12) : clamp01((1 - stay) / 0.12)),
-    leaving: last ? smooth(clamp01((stay - 0.55) / 0.4)) : 0,
+    focus: Math.min(clamp01((here - FLY + 0.24) / 0.2), last ? clamp01((0.72 - stay) / 0.1) : clamp01((1 - stay) / 0.08)),
+    leaving: last ? smooth(clamp01((stay - 0.66) / 0.32)) : 0,
   };
 }
 
