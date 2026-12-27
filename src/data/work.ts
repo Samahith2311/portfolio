@@ -15,7 +15,7 @@ export const work: readonly WorkCard[] = [
     id: 'mirror',
     line: 'Mirrors a Windows screen over the network, and sends mouse and touch back.',
     number: '5%',
-    counts: 'of packets lost, and every one repaired, in my localhost tests',
+    counts: 'packets lost, all repaired in local tests',
   },
   {
     id: 'bus',
