@@ -50,6 +50,9 @@ export class ThreadField {
   private layout!: FieldLayout;
   private palette: Palette = { grid: '', ink: '', accent: '' };
   private name = document.createElement('canvas');
+  /** A bitmap of the name once it is ready. Drawing from the canvas itself copies it every time. */
+  private nameImage: CanvasImageSource = this.name;
+  private nameVersion = 0;
   private width = 0;
   private height = 0;
   private ratio = 1;
@@ -268,6 +271,11 @@ export class ThreadField {
     o.font = name.font(name.size);
     o.fillStyle = this.palette.ink;
     o.fillText(name.text, name.left - margin, name.baseline - name.capTop);
+    const drawing = ++this.nameVersion;
+    this.nameImage = this.name;
+    createImageBitmap(this.name).then((bitmap) => {
+      if (drawing === this.nameVersion) this.nameImage = bitmap;
+    }, () => { /* The canvas still works, only slower. */ });
   }
 
   private paint() {
@@ -357,7 +365,7 @@ export class ThreadField {
       const from = Math.round(id * strip);
       const to = Math.min(this.name.width, Math.round((id + 1) * strip));
       const x = Math.round((this.layout.margin + this.shown.x[id][SAMPLES - 1] * slot) * ratio) / ratio;
-      ctx.drawImage(this.name, from, 0, to - from, this.name.height, x, this.nameTop, (to - from) / ratio, this.name.height / ratio);
+      ctx.drawImage(this.nameImage, from, 0, to - from, this.name.height, x, this.nameTop, (to - from) / ratio, this.name.height / ratio);
     }
   }
 
