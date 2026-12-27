@@ -71,17 +71,17 @@ export function AllProjects() {
           const open = preview === project.id;
           return (
             <li key={project.id} id={`project-${project.id}`} className="border-b border-line bg-paper py-3 transition-colors duration-700 md:py-2">
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 md:min-h-11 md:grid-cols-[13rem_minmax(0,1.1fr)_minmax(0,1fr)_3rem_9.5rem]">
+              <div className="grid grid-cols-[minmax(0,1fr)_10.5rem] items-center gap-x-4 md:min-h-11 md:grid-cols-[13rem_minmax(0,1.1fr)_minmax(0,1fr)_3rem_10.5rem] md:gap-x-6">
                 <h3 className={project.id === 'handshake' ? 'text-accent' : ''}>{project.name}</h3>
                 <p className="text-soft max-md:order-1 max-md:col-span-2">{project.what}</p>
-                <ProjectThread days={project.days} className={`max-md:order-2 max-md:col-span-2 ${project.id === 'handshake' ? 'text-accent' : ''}`} />
+                <ProjectThread days={project.days} className={`max-md:order-2 ${project.id === 'handshake' ? 'text-accent' : ''}`} />
                 <p className="text-right">
                   {formatNumber(project.commits)}<span className="sr-only"> commits</span>
                 </p>
-                <p className="flex gap-x-4 max-md:order-3 max-md:col-span-2 md:justify-end">
+                <p className="flex justify-end gap-x-4 max-md:order-3">
                   {shot && (
                     <button type="button" className="link min-h-11" aria-expanded={open} aria-controls={`preview-${project.id}`} onClick={() => setPreview(open ? null : project.id)}>
-                      {open ? 'Close' : 'Look'}<span className="sr-only"> at {project.name}</span>
+                      {open ? 'Close' : 'Preview'}<span className="sr-only"> {project.name}</span>
                     </button>
                   )}
                   {project.live && <Out href={project.live} name={project.name}>Visit</Out>}
