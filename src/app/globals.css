@@ -197,7 +197,7 @@
     --bar: 1rem;
     --top: 4.25rem;
     --step: 0.625rem;
-    max-height: 36rem;
+    max-height: 48rem;
   }
 
   &:not(:last-child) {
