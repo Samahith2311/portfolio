@@ -1,0 +1,162 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Light is an engineering pad and a red pencil. Dark is a chalkboard. */
+:root {
+  --paper: #e8eee3;
+  --grid: #d6e0d1;
+  --line: #b9c7b7;
+  --ink: #1b2b25;
+  --soft: #4a5c53;
+  --accent: #be2e1b;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --paper: #1b342c;
+  --grid: #24413a;
+  --line: #416054;
+  --ink: #e6ede2;
+  --soft: #aabdb2;
+  --accent: #f0c04a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-grid: var(--grid);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+
+  --font-sans: var(--font-mona), system-ui, sans-serif;
+  --font-mono: var(--font-red-hat), ui-monospace, monospace;
+
+  --text-*: initial;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.625rem;
+  --text-xl--line-height: 2.125rem;
+  --text-2xl: 2.5rem;
+  --text-2xl--line-height: 2.75rem;
+  --text-3xl: 4rem;
+  --text-3xl--line-height: 4rem;
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    transition: background-color 0.7s ease, color 0.7s ease;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+}
+
+@utility page {
+  padding-inline: 1.25rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* A link inside or beside running text. */
+@utility link {
+  text-decoration: underline 1px;
+  text-underline-offset: 0.25em;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* A plain text control. The chosen one in a set carries the underline. */
+@utility control {
+  min-height: 2rem;
+  color: var(--soft);
+  border-bottom: 2px solid transparent;
+
+  &:hover {
+    color: var(--ink);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--ink);
+    font-weight: 600;
+    border-color: var(--ink);
+  }
+
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+}
+
+/* The one filled button style. */
+@utility button {
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  transition: transform 0.12s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
