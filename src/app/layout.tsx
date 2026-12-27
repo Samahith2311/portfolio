@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import { Analytics } from '@vercel/analytics/next';
 import type { ReactNode } from 'react';
 import { profile } from '@/data/profile';
 import { themeScript } from '@/lib/theme-script';
@@ -41,7 +42,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="font-sans text-base antialiased">{children}</body>
+      <body className="font-sans text-base antialiased">
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
