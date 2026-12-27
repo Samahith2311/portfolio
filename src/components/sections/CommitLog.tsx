@@ -20,7 +20,16 @@ export function CommitLog() {
     const family = getComputedStyle(surface).fontFamily;
     let stop = () => {};
     let cancelled = false;
-    document.fonts.load(`600 20px ${family}`).then(() => {
+    const close = new Promise<void>((resolve) => {
+      const watcher = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        watcher.disconnect();
+        resolve();
+      }, { rootMargin: '100% 0px' });
+      watcher.observe(surface);
+      stop = () => watcher.disconnect();
+    });
+    close.then(() => document.fonts.load(`600 20px ${family}`)).then(() => {
       if (cancelled) return;
       const drawing = new CommitLens(surface, rest, matchMedia('(prefers-reduced-motion: reduce)'), setIndex);
       lens.current = drawing;
