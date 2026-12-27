@@ -41,7 +41,9 @@ export interface BadgeGroup {
 
 export interface Milestone {
   when: string;
-  what: string;
+  title: string;
+  /** One or two sentences, shown on a tap. */
+  more: string;
   /** Learning runs beside the main line, plans are still ahead. */
   kind: 'built' | 'learned' | 'ahead';
 }

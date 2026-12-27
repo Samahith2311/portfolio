@@ -1,18 +1,19 @@
+import { countCommits, monthCommits } from '../lib/history.ts';
 import type { Milestone } from './types';
 
 export const milestones: readonly Milestone[] = [
-  { when: 'Jun 2025', what: 'First project on GitHub: Untrip, a trip planner from a hackathon.', kind: 'built' },
-  { when: 'Dec 2025', what: 'First Google Cloud badges, on generative AI and large language models.', kind: 'learned' },
-  { when: 'Aug, Sep 2026', what: 'LeetCode, and a run of small web tools such as a word counter and a bestseller tracker.', kind: 'built' },
-  { when: 'Oct 2026', what: 'SENTINEL-X begins. On 28 and 29 October, 2nd place at HACKMITTEN 3.0 with the Zero Trust Engine.', kind: 'built' },
-  { when: 'Oct, Nov 2026', what: 'Google DeepMind’s language model series, then data analytics on Google Cloud.', kind: 'learned' },
-  { when: 'Nov 2026', what: 'Started building Handshake NFC. EcoReport and the EV charging warehouse.', kind: 'built' },
-  { when: 'Dec 2026', what: 'College Bus Tracker, MirrorSync, ForensiFace, the alumni portal and Critter Quest in 3D. Day 1 of the 365-day streak on the 12th.', kind: 'built' },
-  { when: 'Jan 2027', what: 'Commit 45 starts.', kind: 'ahead' },
+  { when: 'June 2025', title: 'First project on GitHub', more: 'Untrip, a trip planner from a hackathon.', kind: 'built' },
+  { when: 'December 2025', title: 'First Google Cloud badges', more: 'On generative AI, large language models and responsible AI.', kind: 'learned' },
+  { when: 'August and September 2026', title: 'LeetCode and small web tools', more: 'Such as a word counter and a bestseller tracker.', kind: 'built' },
+  { when: 'October 2026', title: '2nd place at HACKMITTEN 3.0', more: 'On 28 and 29 October, with the Zero Trust Engine. SENTINEL-X began the same month.', kind: 'built' },
+  { when: 'October and November 2026', title: 'Google DeepMind’s language model series', more: 'Eight badges, ending with a capstone. Then two on data in Google Cloud.', kind: 'learned' },
+  { when: 'November 2026', title: 'Started Handshake NFC', more: 'EcoReport and the EV charging warehouse began the same month.', kind: 'built' },
+  { when: 'December 2026', title: 'My busiest month', more: `${countCommits(monthCommits('Dec 2026'))}, on the College Bus Tracker, MirrorSync, ForensiFace, Critter Quest and more. My 365-day streak began on the 12th.`, kind: 'built' },
+  { when: 'January 2027', title: 'Commit 45 starts', more: 'Take U Forward’s challenge begins on the 1st. I am aiming to finish in the top 500.', kind: 'ahead' },
 ];
 
 export const alsoDoing: readonly string[] = [
   'I lead the Robotics and Drones Lab club at my college.',
-  'Student coordinator for my department’s three-day workshop on AI agents and agentic AI.',
-  'Preparing for Google Summer of Code.',
+  'I am a student coordinator for a three-day workshop on AI agents.',
+  'I am preparing for Google Summer of Code.',
 ];
