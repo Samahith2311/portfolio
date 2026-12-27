@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { profile } from '@/data/profile';
 import { themeScript } from '@/lib/theme-script';
 import './globals.css';
@@ -41,7 +42,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="font-sans text-base antialiased">{children}</body>
+      <body className="font-sans text-base antialiased">
+        {children}
+        <SpeedInsights />
+      </body>
     </html>
   );
 }
