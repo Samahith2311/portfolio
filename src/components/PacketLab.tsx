@@ -61,12 +61,15 @@ export function PacketLab() {
               key={i}
               type="button"
               onClick={() => toggle(i)}
-              aria-label={`${i === PARITY ? 'Parity packet' : `Packet ${i + 1}`}, ${state}`}
               className={`flex min-h-52 flex-col justify-between border-2 border-ink p-2 text-left font-mono transition-colors duration-200 md:min-h-72 md:p-3 ${
                 state === 'lost' ? 'border-dashed text-soft' : state === 'rebuilt' ? 'text-ink' : i === PARITY ? 'bg-soft text-paper' : 'bg-ink text-paper'
               }`}
             >
-              <span className="font-sans text-sm font-semibold max-md:text-[0.75rem]">{label(i)}</span>
+              <span className="font-sans text-sm font-semibold max-md:text-[0.75rem]">
+                {i !== PARITY && <span className="sr-only">Packet </span>}
+                {label(i)}
+                <span className="sr-only">{i === PARITY ? ' packet, ' : ', '}{state}. </span>
+              </span>
               <span className="text-lg leading-8 md:text-xl md:leading-10">
                 {state === 'lost' ? <span className="font-sans text-sm">Lost</span> : bytes.map((byte, k) => <span key={k} className="block">{hex(byte)}</span>)}
               </span>
