@@ -256,6 +256,23 @@
   }
 }
 
+/* One point on the road when it runs across the screen. The sign moves under the title, where a narrow column has room for it. */
+@utility point {
+  @media (width >= 80rem) {
+    & > summary {
+      padding: 0 0 2.5rem;
+
+      &::before,
+      &::after {
+        top: auto;
+        bottom: 1.25rem;
+        right: auto;
+        left: 0;
+      }
+    }
+  }
+}
+
 /* The same button in outline, for the choices beside the main one. */
 @utility button-line {
   min-height: 3.5rem;
