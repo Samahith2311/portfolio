@@ -71,7 +71,7 @@ export function Hero() {
       return { grid: read('--grid'), ink: read('--ink'), accent: read('--accent') };
     };
 
-    /* Three.js is only fetched for a visit that gets the opening. If it is slow to arrive, the hero starts without it. */
+    /* The opening is only fetched for a visit that gets the opening. If it is slow to arrive, the hero starts without it. */
     const opening = openingWanted() && scrollY < 40;
     const stream = opening ? Promise.race([import('@/lib/opening/stream'), new Promise<null>((give) => setTimeout(give, 2500, null))]).catch(() => null) : null;
     const play = async (drawing: ThreadField) => {
@@ -100,7 +100,7 @@ export function Hero() {
         });
         openingStarted(stop);
       } catch {
-        end(); /* No WebGL. */
+        end(); /* No graphics card. */
       }
     };
 

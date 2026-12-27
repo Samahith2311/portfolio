@@ -1,4 +1,3 @@
-import { Color, InstancedBufferAttribute, InstancedBufferGeometry, BufferAttribute, Mesh, PerspectiveCamera, Scene, ShaderMaterial, Vector2, Vector4, WebGLRenderer } from 'three';
 import { HANDSHAKE, THREADS } from '../threads/shapes.ts';
 import { commits } from '../threads/commits.ts';
 import type { Tile } from '../threads/field.ts';
@@ -27,46 +26,47 @@ export interface StreamOptions {
   onEnd(): void;
 }
 
-const vertexShader = /* glsl */ `
-  attribute vec2 corner;
-  attribute vec4 tile;
-  attribute vec4 path;
-  attribute float marked;
-  attribute float fine;
+const vertexShader = /* glsl */ `#version 300 es
+  in vec2 corner;
+  in vec4 tile;
+  in vec4 path;
+  in float marked;
+  in float fine;
   uniform float time;
   uniform float speed;
   uniform vec2 view;
-  varying vec2 at;
-  varying float shade;
-  varying float tint;
+  out vec2 at;
+  out float shade;
+  out float tint;
 
   float settle(float since) {
     float k = clamp(since / ${LANDING.toFixed(2)}, 0.0, 1.0);
     return k * k * k * (k * (k * 6.0 - 15.0) + 10.0);
   }
 
-  /* Before its turn a commit rides its project's strand, as deep as it is far from landing. Then it slows and joins its thread. */
-  vec4 place(float since, float y) {
+  /* One unit is one pixel on the page, and less the farther back it is. The third part is the distance from the camera.
+     Before its turn a commit rides its project's strand, as deep as it is far from landing. Then it slows and joins its thread. */
+  vec3 place(float since, float y) {
     float z = since < 0.0 ? speed * since : 460.0 * (1.0 - exp(-speed * since / 460.0));
     vec3 ride = vec3(path.xy * view * path.z, z - 300.0);
-    return projectionMatrix * modelViewMatrix * vec4(mix(ride, vec3(tile.x, y, 0.0), settle(since)), 1.0);
+    vec3 p = mix(ride, vec3(tile.x, y, 0.0), settle(since));
+    float away = ${CAMERA.toFixed(1)} - p.z;
+    return vec3(p.xy * ${CAMERA.toFixed(1)} / away, away);
   }
 
   void main() {
     /* One end leads and the other follows, so a commit always points the way it is going. */
     float since = time - path.w;
-    vec4 a = place(since, tile.y);
-    vec4 b = place(since - ${TRAIL.toFixed(2)}, tile.z);
+    vec3 a = place(since, tile.y);
+    vec3 b = place(since - ${TRAIL.toFixed(2)}, tile.z);
     float k = settle(since - ${TRAIL.toFixed(2)});
 
-    vec2 pa = a.xy / a.w * view * 0.5;
-    vec2 pb = b.xy / b.w * view * 0.5;
-    vec2 along = pb - pa;
+    vec2 along = b.xy - a.xy;
     float size = length(along);
     along = size > 0.01 ? along / size : vec2(0.0, -1.0);
-    float near = corner.y < 0.5 ? a.w : b.w;
+    float near = corner.y < 0.5 ? a.z : b.z;
     float width = mix(max(0.45, fine * ${CAMERA.toFixed(1)} / near), tile.w, k * k * k);
-    vec2 p = mix(pa, pb, corner.y) + vec2(-along.y, along.x) * corner.x * width * 0.5;
+    vec2 p = mix(a.xy, b.xy, corner.y) + vec2(-along.y, along.x) * corner.x * width * 0.5;
 
     at = vec2(p.x + view.x * 0.5, view.y * 0.5 - p.y);
     shade = mix(mix(0.5, 1.0, smoothstep(${(CAMERA + 6000).toFixed(1)}, ${(CAMERA + 900).toFixed(1)}, near)) * smoothstep(0.0, 0.25, time), 1.0, k);
@@ -75,20 +75,21 @@ const vertexShader = /* glsl */ `
   }
 `;
 
-const fragmentShader = /* glsl */ `
+const fragmentShader = /* glsl */ `#version 300 es
+  precision highp float;
   uniform vec3 ink;
   uniform vec3 accent;
   uniform vec4 quiet;
   uniform float opacity;
-  varying vec2 at;
-  varying float shade;
-  varying float tint;
+  in vec2 at;
+  in float shade;
+  in float tint;
+  out vec4 colour;
 
   void main() {
     vec2 away = max(max(quiet.xy - at, at - quiet.zw), 0.0);
     float clear = smoothstep(4.0, 40.0, length(away));
-    gl_FragColor = vec4(mix(ink, accent, tint), shade * clear * mix(opacity, 1.0, tint));
-    #include <colorspace_fragment>
+    colour = vec4(mix(ink, accent, tint), shade * clear * mix(opacity, 1.0, tint));
   }
 `;
 
@@ -99,16 +100,27 @@ const fragmentShader = /* glsl */ `
  */
 export function playStream({ over, tiles, quiet, ink, accent, opacity, onLanded, onEnd }: StreamOptions): () => void {
   const [width, height] = [over.clientWidth, over.clientHeight];
-  /* Asked for by hand, because three.js logs an error when there is none. Software drawing would play in slow motion. */
   const canvas = document.createElement('canvas');
-  const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
-  if (!context) throw new Error('No graphics card');
-  const renderer = new WebGLRenderer({ canvas, context });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 760 ? 1.5 : 2));
-  renderer.setSize(width, height);
-  Object.assign(renderer.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
-  renderer.domElement.setAttribute('aria-hidden', 'true');
-  over.after(renderer.domElement);
+  /* Software drawing would play in slow motion, so it counts as no graphics card. */
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
+  if (!gl) throw new Error('No graphics card');
+  const ratio = Math.min(window.devicePixelRatio || 1, width < 760 ? 1.5 : 2);
+  canvas.width = Math.floor(width * ratio);
+  canvas.height = Math.floor(height * ratio);
+  Object.assign(canvas.style, { position: 'absolute', inset: '0', width: `${width}px`, height: `${height}px`, pointerEvents: 'none' });
+  canvas.setAttribute('aria-hidden', 'true');
+  over.after(canvas);
+
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertexShader], [gl.FRAGMENT_SHADER, fragmentShader]] as const) {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  const inputs = ['corner', 'tile', 'path', 'marked', 'fine'] as const;
+  inputs.forEach((name, i) => gl.bindAttribLocation(program, i, name));
+  gl.linkProgram(program);
 
   /* Farthest first, so nearer strands are drawn over the ones behind them. */
   const count = commits.length;
@@ -130,39 +142,39 @@ export function playStream({ over, tiles, quiet, ink, accent, opacity, onLanded,
     /* The more commits in a day, the finer each one, so a busy day looks like silk and not like a slab. */
     fine[count - 1 - i] = 2.6 / (1 + of / 28);
   });
-
-  const geometry = new InstancedBufferGeometry();
-  geometry.setAttribute('corner', new BufferAttribute(new Float32Array([-1, 0, 1, 0, -1, 1, 1, 1]), 2));
-  geometry.setIndex([0, 1, 2, 2, 1, 3]);
-  geometry.setAttribute('tile', new InstancedBufferAttribute(tile, 4));
-  geometry.setAttribute('path', new InstancedBufferAttribute(path, 4));
-  geometry.setAttribute('marked', new InstancedBufferAttribute(marked, 1));
-  geometry.setAttribute('fine', new InstancedBufferAttribute(fine, 1));
-  geometry.instanceCount = count;
-  const time = { value: 0 };
-  const material = new ShaderMaterial({
-    vertexShader,
-    fragmentShader,
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-    side: 2,
-    uniforms: {
-      time,
-      speed: { value: 3600 },
-      view: { value: new Vector2(width, height) },
-      quiet: { value: new Vector4(...quiet) },
-      ink: { value: new Color(ink) },
-      accent: { value: new Color(accent) },
-      opacity: { value: opacity },
-    },
+  const values: Record<(typeof inputs)[number], [Float32Array, number]> = {
+    corner: [new Float32Array([-1, 0, 1, 0, -1, 1, 1, 1]), 2],
+    tile: [tile, 4],
+    path: [path, 4],
+    marked: [marked, 1],
+    fine: [fine, 1],
+  };
+  inputs.forEach((name, i) => {
+    const [data, size] = values[name];
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, size, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(i, name === 'corner' ? 0 : 1);
   });
-  const mesh = new Mesh(geometry, material);
-  mesh.frustumCulled = false;
-  const scene = new Scene();
-  scene.add(mesh);
-  const camera = new PerspectiveCamera((Math.atan(height / 2 / CAMERA) * 360) / Math.PI, width / height, 1, CAMERA + 9000);
-  camera.position.z = CAMERA;
+
+  let time = 0;
+  let clock: WebGLUniformLocation | null = null;
+  const prepare = () => {
+    const at = (name: string) => gl.getUniformLocation(program, name);
+    const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    gl.useProgram(program);
+    gl.uniform1f(at('speed'), 3600);
+    gl.uniform2f(at('view'), width, height);
+    gl.uniform4f(at('quiet'), ...quiet);
+    gl.uniform3fv(at('ink'), rgb(ink));
+    gl.uniform3fv(at('accent'), rgb(accent));
+    gl.uniform1f(at('opacity'), opacity);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    clock = at('time');
+  };
 
   let frame = 0;
   let last = 0;
@@ -174,26 +186,33 @@ export function playStream({ over, tiles, quiet, ink, accent, opacity, onLanded,
     finished = true;
     cancelAnimationFrame(frame);
     onEnd();
-    renderer.domElement.remove();
-    geometry.dispose();
-    material.dispose();
-    renderer.dispose();
-    renderer.forceContextLoss();
+    canvas.remove();
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
   };
   const step = (now: number) => {
     /* A slow frame slows the film down a little, it never cuts it. */
-    time.value += last ? Math.min(0.05, (now - last) / 1000) : 0;
+    time += last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     began ||= now;
-    while (landed < count && landings[landed] + LANDING * 0.8 <= time.value) landed++;
+    while (landed < count && landings[landed] + LANDING * 0.8 <= time) landed++;
     onLanded(landed);
-    if (time.value >= END || now - began > 5000) return stop();
-    renderer.render(scene, camera);
+    if (time >= END || now - began > 5000) return stop();
+    gl.uniform1f(clock, time);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     frame = requestAnimationFrame(step);
   };
-  /* Let the graphics card prepare in the background, so the page never freezes. */
-  renderer.compileAsync(scene, camera).then(() => {
-    if (!finished) frame = requestAnimationFrame(step);
-  }, stop);
+  /* Let the graphics card prepare in the background where it can, so the page never freezes. */
+  const background = gl.getExtension('KHR_parallel_shader_compile');
+  const wait = () => {
+    if (background && !gl.isContextLost() && !gl.getProgramParameter(program, background.COMPLETION_STATUS_KHR)) {
+      frame = requestAnimationFrame(wait);
+      return;
+    }
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return stop();
+    prepare();
+    frame = requestAnimationFrame(step);
+  };
+  frame = requestAnimationFrame(wait);
   return stop;
 }
