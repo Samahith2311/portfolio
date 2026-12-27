@@ -72,6 +72,8 @@ export function PhoneHero() {
           opacity: 1,
           onLanded(landed) {
             if (!landed) return;
+            /* The commits have the stage first. I come up as the last of them land. */
+            if (landed > loaded.commits.length * 0.3) section.dataset.arrived = '';
             const { day } = loaded.commits[landed - 1];
             if (day !== until) {
               until = day;
@@ -175,7 +177,7 @@ function Photo({ letters, onTurn }: { letters: boolean; onTurn: (letters: boolea
   };
 
   return (
-    <button type="button" aria-pressed={letters} onPointerDown={load} onClick={onClick} className="relative z-[2] mt-[-2.4cqw] min-h-0 flex-1 touch-manipulation -outline-offset-4!">
+    <button type="button" aria-pressed={letters} onPointerDown={load} onClick={onClick} className="arrives relative z-[2] mt-[-2.4cqw] min-h-0 flex-1 touch-manipulation -outline-offset-4!">
       <Image ref={photo} src={me} alt={`${profile.name}, facing the camera`} preload sizes="100vw" className={`cutout absolute inset-0 size-full object-cover object-top ${covered ? 'opacity-0' : ''}`} />
       <canvas ref={canvas} aria-hidden="true" className={`absolute inset-0 size-full font-mono ${covered ? '' : 'opacity-0'}`} />
       <span className="sr-only">. Draw me in characters from my own code</span>

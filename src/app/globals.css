@@ -163,6 +163,15 @@
   }
 }
 
+/* My photo waits below the drawing while the opening plays, then comes up. */
+@utility arrives {
+  transition: translate 0.8s var(--ease-out);
+
+  :root[data-opening] section:not([data-arrived]) > & {
+    translate: 0 100%;
+  }
+}
+
 /* A thin edge of the page's own colour, so my hair stands clear of the letters behind it. */
 @utility cutout {
   filter: drop-shadow(2.5px 0 0 var(--paper)) drop-shadow(-2.5px 0 0 var(--paper)) drop-shadow(0 -2.5px 0 var(--paper));
