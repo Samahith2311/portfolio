@@ -148,6 +148,22 @@
   }
 }
 
+/* The part of the intro line that is still to be typed. */
+::highlight(untyped) {
+  color: transparent;
+}
+
+@utility typed {
+  & [data-untyped] {
+    text-decoration-color: transparent;
+  }
+
+  :root[data-typing] &,
+  :root[data-typing] & a {
+    color: transparent;
+  }
+}
+
 /* One place in the bottom bar. The section on screen is marked on the bar's top edge. */
 @utility bar {
   min-height: 3.5rem;

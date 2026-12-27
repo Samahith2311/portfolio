@@ -8,6 +8,7 @@ import { profile } from '@/data/profile';
 import { activeDays, countCommits, formatDay } from '@/lib/history';
 import { openingEnded, openingStarted, openingWanted, skipOpening } from '@/lib/opening/state';
 import type { Portrait } from '@/lib/portrait';
+import { typeOut } from '@/lib/typing';
 import { rainSource } from '@/lib/rain';
 import { drawHanging, hangingTile, knots, type Hanger } from '@/lib/threads/hanging';
 
@@ -26,6 +27,7 @@ export function Hero() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const baseline = useRef<HTMLSpanElement>(null);
   const words = useRef<HTMLDivElement>(null);
+  const intro = useRef<HTMLParagraphElement>(null);
   const count = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -113,6 +115,8 @@ export function Hero() {
     };
   }, []);
 
+  useEffect(() => typeOut(intro.current!), []);
+
   const [letters, setLetters] = useState(false);
   return (
     <section ref={hero} aria-label="Introduction" className="@container relative flex h-svh max-h-[58rem] min-h-[35rem] flex-col overflow-hidden md:h-[calc(100svh-3.5rem)] lg:block lg:max-h-[min(80rem,72vw)] lg:[--name:calc((100cqw-5rem)/5.94)]">
@@ -123,7 +127,7 @@ export function Hero() {
       </h1>
       <Photo letters={letters} onTurn={setLetters} />
       <div ref={words} className="relative z-[3] bg-paper px-5 pt-4 pb-[calc(4.25rem+env(safe-area-inset-bottom))] transition-colors duration-700 md:px-10 md:pb-6 lg:absolute lg:bottom-10 lg:left-10 lg:w-[31cqw] lg:max-w-[40rem] lg:bg-transparent lg:p-0">
-        <p className="text-lg font-medium xl:text-xl xl:font-medium 2xl:text-[2rem] 2xl:leading-[2.5rem]">
+        <p ref={intro} className="typed text-lg font-medium xl:text-xl xl:font-medium 2xl:text-[2rem] 2xl:leading-[2.5rem]">
           I build software end to end. I founded <a href="#handshake" className="link py-2.5 text-accent">Handshake NFC</a>, and I study Computer Science.
         </p>
         <div className="relative mt-2 min-h-[3.25rem] text-soft">
