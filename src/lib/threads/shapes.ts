@@ -39,20 +39,22 @@ export interface CommitGraph {
   start: Float32Array;
 }
 
+/** The sample where a day sits in the commit graph. */
+export const dayRow = (day: number) => 10 + ((dayIndex(day) + 0.5) / activeDays.length) * (SAMPLES - 30);
+
 /**
  * Time runs down, one row per active day. Each project branches off the one
  * started before it, then swells on the days it was worked on.
  */
 export function commitGraph(slotWidth: number, line: number, smallestMark: number): CommitGraph {
   const graph: CommitGraph = { x: emptyCurves(), width: emptyCurves(), start: new Float32Array(THREADS) };
-  const row = (day: number) => 10 + ((dayIndex(day) + 0.5) / activeDays.length) * (SAMPLES - 30);
   const bend = 5;
   projects.forEach((project, id) => {
-    const start = row(project.days[0][0]) - 4;
+    const start = dayRow(project.days[0][0]) - 4;
     const parent = Math.min(THREADS - 1, id + 1);
     graph.start[id] = start / (SAMPLES - 1);
     const marks = project.days.map(([day, n]) => ({
-      at: row(day),
+      at: dayRow(day),
       size: Math.max(smallestMark, Math.sqrt(n / busiestDay) * slotWidth * 0.94),
     }));
     for (let s = 0; s < SAMPLES; s++) {
