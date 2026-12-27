@@ -1,8 +1,8 @@
 import { Strands } from '@/components/Strands';
 import { elsewhere, profile } from '@/data/profile';
 
-/** Each link hangs a little lower than the one before it, like the threads under my name. */
-const drops = ['h-5', 'h-9', 'h-13', 'h-17'];
+/** Each link hangs a little lower than the one before it, like the threads under my name. On phones the steps are more than a line, so a long name can reach under its neighbour. */
+const drops = ['h-5', 'h-14 md:h-9', 'h-23 md:h-13', 'h-32 md:h-17'];
 
 /** The page ends the way it began, turned over: the threads come down into my name. */
 export function Contact() {
@@ -15,13 +15,13 @@ export function Contact() {
           <a href={`mailto:${profile.email}`} className="button min-h-20 w-full justify-center px-2 text-[clamp(1.25rem,6vw,2rem)] lg:min-h-28 xl:text-2xl">
             <span className="sr-only">Email me at </span>{profile.email}
           </a>
-          <ul className="grid grid-cols-4">
+          <ul className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)_auto] md:grid-cols-4">
             {elsewhere.map(({ label, href }, i) => (
               <li key={href}>
                 <a href={href} target="_blank" rel="noopener" className="group flex flex-col items-center text-center">
                   <span aria-hidden="true" className={`w-0.5 bg-line group-hover:bg-ink ${drops[i]}`} />
                   <span aria-hidden="true" className="h-2 w-3.5 rounded-[50%] bg-line group-hover:bg-ink" />
-                  <span className="link mt-2 pb-2">{label}</span>
+                  <span className="link z-10 mt-1 py-1 whitespace-nowrap md:z-auto md:mt-2 md:pt-0 md:pb-2 md:whitespace-normal">{label}</span>
                 </a>
               </li>
             ))}
