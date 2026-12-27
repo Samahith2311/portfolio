@@ -4,7 +4,7 @@ export function Contact() {
   return (
     <footer id="contact" className="page pt-24 pb-10 md:pt-40">
       <h2 className="text-lg">For internships, collaborations or a question about Handshake cards</h2>
-      <a href={`mailto:${profile.email}`} className="link mt-4 inline-block text-[clamp(1.375rem,6.2vw,5.5rem)] leading-[1.15] font-semibold decoration-2">
+      <a href={`mailto:${profile.email}`} className="link mt-4 inline-flex min-h-11 items-center text-[clamp(1.375rem,6.2vw,5.5rem)] leading-[1.15] font-semibold decoration-2">
         {profile.email}
       </a>
       <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-2">
