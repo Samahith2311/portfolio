@@ -77,7 +77,7 @@ export function RainWater() {
             ref={plot}
             role="group"
             aria-label="Bar heights. Left and right move between bars, up and down change one."
-            className="mt-8 grid h-72 touch-none cursor-row-resize grid-cols-12 border-b-2 border-ink bg-[linear-gradient(var(--grid)_1px,transparent_1px)] bg-[size:100%_12.5%] select-none md:h-[26rem]"
+            className="mt-8 grid h-72 touch-none cursor-row-resize grid-cols-12 border-b-2 border-ink bg-[linear-gradient(var(--grid)_1px,transparent_1px)] bg-[size:100%_20%] select-none md:h-96"
             onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); drawAt(event); }}
             onPointerMove={(event) => { if (event.buttons) drawAt(event); }}
           >

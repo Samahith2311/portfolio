@@ -33,7 +33,7 @@ public:
 
 export const rainSource = 'https://github.com/Samahith2311/TUF-Solutions/blob/main/DSA/General/trapping-rainwater/solution.cpp';
 export const firstHeights: readonly number[] = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1];
-export const TALLEST = 8;
+export const TALLEST = 5;
 
 export interface RainStep {
   /** Index into rainCode. */
