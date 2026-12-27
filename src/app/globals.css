@@ -2,22 +2,26 @@
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/* Gruvbox. Every colour on the site comes from here, one accent per theme. */
+/*
+ * Deep Ocean. Every colour on the site comes from here.
+ * --line is for lines and shapes, never for text: it is too light to read on the light page.
+ * --accent is for Handshake NFC, links that need attention and focus outlines.
+ */
 :root {
-  --paper: #fbf1c7;
-  --line: #d5c4a1;
-  --ink: #3c3836;
-  --soft: #665c54;
-  --accent: #9d0006;
+  --paper: #f2f9ff;
+  --line: #66a5e3;
+  --ink: #0f4e8c;
+  --soft: #4d6680;
+  --accent: #a82a37;
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --paper: #282828;
-  --line: #504945;
-  --ink: #ebdbb2;
-  --soft: #a89984;
-  --accent: #fabd2f;
+  --paper: #041424;
+  --line: #66a5e3;
+  --ink: #f2f9ff;
+  --soft: #9cb8d6;
+  --accent: #e36673;
   color-scheme: dark;
 }
 
