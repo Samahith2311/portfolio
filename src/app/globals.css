@@ -172,6 +172,62 @@
   }
 }
 
+/*
+ * The selected work is a pile of cards. Each one stops near the top of the
+ * screen and the next slides over it, while those underneath draw back. It is
+ * all sticky positioning and a scroll timeline, so scrolling itself is untouched.
+ * Reduced motion and very short screens get a plain list.
+ */
+@utility pile {
+  view-timeline: --pile block;
+}
+
+@utility card {
+  --bar: calc(3.5rem + env(safe-area-inset-bottom));
+  --top: 0.5rem;
+  --step: 0.375rem;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  transition: background-color 0.7s ease, border-color 0.7s ease;
+  height: calc(100svh - var(--bar) - var(--top) - var(--cards) * var(--step));
+  min-height: 27rem;
+
+  @media (width >= 48rem) {
+    --bar: 1rem;
+    --top: 4.25rem;
+    --step: 0.625rem;
+    max-height: 36rem;
+  }
+
+  &:not(:last-child) {
+    margin-bottom: 1.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
+    position: sticky;
+    top: calc(var(--top) + var(--i) * var(--step));
+
+    &:not(:last-child) {
+      margin-bottom: 20svh;
+    }
+
+    @supports (animation-timeline: view()) {
+      transform-origin: 50% 0;
+      animation-name: draw-back;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --pile;
+      animation-range: exit-crossing calc(var(--i) / var(--cards) * 100%) exit-crossing 100%;
+    }
+  }
+}
+
+@keyframes draw-back {
+  to {
+    transform: scale(calc(1 - (var(--cards) - 1 - var(--i)) * 0.018));
+  }
+}
+
 /* A thin edge of the page's own colour, so my hair stands clear of the letters behind it. */
 @utility cutout {
   filter: drop-shadow(2.5px 0 0 var(--paper)) drop-shadow(-2.5px 0 0 var(--paper)) drop-shadow(0 -2.5px 0 var(--paper));

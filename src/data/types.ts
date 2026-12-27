@@ -14,6 +14,14 @@ export interface Project {
   status: 'public' | 'private' | 'client';
 }
 
+/** One card in the selected work: a plain line, and a number with the words that say what it counts. */
+export interface WorkCard {
+  id: string;
+  line: string;
+  number: string;
+  counts: string;
+}
+
 export type CommitMessage = readonly [day: number, projectId: string, text: string];
 
 export interface Link {

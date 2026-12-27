@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { badgeCount } from '../src/data/badges.ts';
 import { messages } from '../src/data/messages.ts';
 import { projects } from '../src/data/projects.ts';
-import { activeDays, formatSpan, totalCommits } from '../src/lib/history.ts';
+import { work } from '../src/data/work.ts';
+import { activeDays, formatDay, formatSpan, totalCommits } from '../src/lib/history.ts';
 
 const byId = new Map(projects.map((p) => [p.id, p]));
 
@@ -27,6 +28,19 @@ test('the client is not named', () => {
 test('commit messages come from public repositories', () => {
   assert.equal(messages.length, 151);
   for (const [, id] of messages) assert.equal(byId.get(id)?.status, 'public', id);
+});
+
+test('every work card has one short line and one number', () => {
+  assert.equal(work.length, 7);
+  for (const { id, line, number } of work) {
+    assert.ok(byId.has(id), id);
+    assert.ok(line.length <= 110, `${id}: ${line.length} characters`);
+    assert.match(number, /^\d+/, id);
+  }
+});
+
+test('all commits of The Orrery are on the day its card names', () => {
+  assert.deepEqual(byId.get('orrery')?.days.map(([day]) => formatDay(day)), ['27 Dec 2026']);
 });
 
 test('there are 13 badges', () => assert.equal(badgeCount, 13));

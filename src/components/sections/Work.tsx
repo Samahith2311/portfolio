@@ -1,111 +1,64 @@
-import Image from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 import type { ReactNode } from 'react';
 import busAdmin from '@/assets/projects/busadmin.jpg';
 import busMap from '@/assets/projects/busmap.jpg';
 import forensi from '@/assets/projects/forensi.jpg';
 import zeroTrust from '@/assets/projects/zerotrust.jpg';
+import { CardPile } from '@/components/CardPile';
 import { PacketLab } from '@/components/PacketLab';
 import { ProjectThread } from '@/components/ProjectThread';
+import { previews } from '@/data/previews';
 import { projects } from '@/data/projects';
-import { countCommits, formatSpan } from '@/lib/history';
+import { work } from '@/data/work';
+
+/** What fills the top of each card. MirrorSync has no screenshot, so it gets its own packets to break. */
+const pictures: Readonly<Record<string, ReactNode>> = {
+  zerotrust: <Shot image={zeroTrust} alt="Attack graph linking identities, sessions, policies and sensitive resources" className="object-left" />,
+  mirror: <div className="h-full px-4 pt-4"><PacketLab /></div>,
+  bus: (
+    <div className="grid h-full grid-cols-2 grid-rows-[minmax(0,1fr)] gap-0.5 bg-ink">
+      <Shot image={busMap} alt="Student view, with made-up data: the bus on a map, seven minutes from the stop" className="object-bottom" half />
+      <Shot image={busAdmin} alt="Admin view, with made-up data: editing the stops of a bus route on a map" className="object-[50%_60%]" half />
+    </div>
+  ),
+  orrery: <Shot {...previews.orrery} className="object-[15%_50%]" />,
+  sentinel: <Shot {...previews.sentinel} className="object-left-top" />,
+  critter: <Shot {...previews.critter} />,
+  forensi: <Shot image={forensi} alt="ForensiFace workstation running its demo, with a verified integrity check" className="object-left-top" />,
+};
 
 export function Work() {
   return (
-    <section id="work" aria-labelledby="work-title" className="page pt-24 md:pt-40">
-      <h2 id="work-title" className="sr-only">Selected work</h2>
-      <div className="space-y-24 md:space-y-40">
-        <Piece id="zerotrust">
-          <figure className="md:col-span-8">
-            <Image src={zeroTrust} alt="Attack graph linking identities, sessions, policies and sensitive resources" className="w-full" sizes="(width >= 48rem) 66vw, 100vw" />
-            <figcaption className="mt-3 text-sm text-soft">The attack graph, from identities through sessions and policies to the resources at risk.</figcaption>
-          </figure>
-          <div className="md:col-span-4">
-            <p>
-              Built with Team F40 in a 24-hour national-level hackathon, where it placed 2nd at HACKMITTEN 3.0. It joins Okta and AWS CloudTrail events into attack chains, scores each identity’s risk from 0 to 100, and binds sessions to client certificates.
-            </p>
-            <Tools id="zerotrust" />
-          </div>
-        </Piece>
-
-        <Piece id="mirror">
-          <div className="md:col-span-4">
-            <p>
-              Screen mirroring for Windows in C++17: capture the screen, encode H.264, send it over UDP and take mouse and touch input back. An Android phone can be the receiver.
-            </p>
-            <p className="mt-4">
-              A lost packet is rebuilt from XOR parity or sent again. In my localhost tests that repaired every loss up to 5%, with 5 ms of added delay or less.
-            </p>
-            <Tools id="mirror" />
-          </div>
-          <div className="md:col-span-7 md:col-start-6">
-            <PacketLab />
-          </div>
-        </Piece>
-
-        <Piece id="bus">
-          <figure className="md:order-1 md:col-span-7 md:col-start-6">
-            <div className="grid grid-cols-2 gap-4 md:gap-6">
-              <Image src={busMap} alt="Student view: the bus on a map, seven minutes from the stop" className="w-full max-w-[330px]" sizes="330px" />
-              <Image src={busAdmin} alt="Admin view: editing the stops of a bus route on a map" className="mt-16 w-full max-w-[330px] md:mt-24" sizes="330px" />
-            </div>
-            <figcaption className="mt-3 text-sm text-soft">The student and admin screens, filled with made-up data.</figcaption>
-          </figure>
-          <div className="md:col-span-4">
-            <p>
-              A Flutter app with student, driver and admin roles. The driver’s phone reports the bus every 10 seconds, students see when it will reach their stop and get an alert when it is near, and it copes with going offline. In English and Kannada.
-            </p>
-            <Tools id="bus" />
-          </div>
-        </Piece>
-
-        <Piece id="forensi">
-          <p className="text-xl font-semibold md:col-span-9 md:text-2xl">
-            Can several frames of damaged CCTV recover a face better than one upscaled frame?
-          </p>
-          <div className="md:col-span-5">
-            <p>
-              I fixed the tests before running them, ran the final one once on three people the system had not seen, and the main hypothesis failed. The report says so.
-            </p>
-            <p className="mt-4 text-soft">The damage is simulated, and outputs are watermarked.</p>
-            <Tools id="forensi" />
-          </div>
-          <figure className="md:col-span-6 md:col-start-7">
-            <Image src={forensi} alt="ForensiFace workstation running its demo, with a verified integrity check" className="w-full" sizes="(width >= 48rem) 50vw, 100vw" />
-            <figcaption className="mt-3 text-sm text-soft">The local examiner’s workstation, with chain of custody.</figcaption>
-          </figure>
-        </Piece>
-      </div>
+    <section id="work" aria-labelledby="work-title" className="px-3 pt-24 md:px-10 md:pt-40">
+      <h2 id="work-title" className="px-2 pb-6 text-2xl md:px-0 md:pb-10 md:text-3xl">Seven builds that show how I work</h2>
+      <CardPile count={work.length}>
+        {work.map(({ id, line, number, counts }, i) => {
+          const { name, days, code } = projects.find((project) => project.id === id)!;
+          return (
+            <li key={id} className="card grid grid-rows-[minmax(0,1fr)_auto] overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] lg:grid-rows-[minmax(0,1fr)]" style={{ '--i': i } as React.CSSProperties}>
+              <div className="min-h-0 lg:order-last lg:border-l-2 lg:border-ink max-lg:border-b-2 max-lg:border-ink">{pictures[id]}</div>
+              <div className="flex flex-col px-4 pt-3 pb-1 lg:order-first lg:p-8">
+                <h3 className="text-xl lg:text-2xl">{name}</h3>
+                <p className="mt-1 lg:mt-3 lg:text-lg">{line}</p>
+                <p className="mt-3 flex items-end gap-3 lg:mt-auto lg:block">
+                  <span className="shrink-0 text-[min(5.5rem,13svh)] leading-[0.8] font-extrabold whitespace-nowrap [font-stretch:75%] lg:block lg:text-[9rem]">{number}</span>{' '}
+                  <span className="text-soft lg:mt-5 lg:block">{counts}</span>
+                </p>
+                <ProjectThread days={days} className="mt-2 lg:mt-6 [@media(height<38rem)]:hidden" />
+                {code ? (
+                  <a href={code} target="_blank" rel="noopener" className="link inline-flex min-h-11 items-center self-start font-semibold">Read the code<span className="sr-only"> of {name}</span></a>
+                ) : (
+                  <p className="flex min-h-11 items-center text-soft">The code is private for now.</p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </CardPile>
     </section>
   );
 }
 
-const find = (id: string) => projects.find((project) => project.id === id)!;
-
-/** Every project opens with its own thread, then takes whatever shape its story needs. */
-function Piece({ id, children }: { id: string; children: ReactNode }) {
-  const { name, commits, days } = find(id);
-  return (
-    <article>
-      <h3 className="text-2xl md:text-3xl">{name}</h3>
-      <div className="mt-4 grid items-center gap-x-6 md:grid-cols-[minmax(0,1fr)_auto]">
-        <ProjectThread days={days} />
-        <p className="text-sm text-soft">{countCommits(commits)}, {formatSpan(days[0][0], days[days.length - 1][0])}</p>
-      </div>
-      <div className="mt-8 grid gap-x-6 gap-y-8 md:mt-10 md:grid-cols-12">{children}</div>
-    </article>
-  );
-}
-
-function Tools({ id }: { id: string }) {
-  const { tools, code } = find(id);
-  return (
-    <div className="mt-6">
-      <p className="text-soft">{tools.join(', ')}</p>
-      {code ? (
-        <a href={code} target="_blank" rel="noopener" className="link mt-2 inline-flex min-h-11 items-center font-semibold">Read the code</a>
-      ) : (
-        <p className="mt-2 text-soft">The code is private for now.</p>
-      )}
-    </div>
-  );
+function Shot({ image, alt, className = '', half = false }: { image: StaticImageData; alt: string; className?: string; half?: boolean }) {
+  return <Image src={image} alt={alt} className={`size-full object-cover ${className}`} sizes={half ? '(width >= 64rem) 33vw, 50vw' : '(width >= 64rem) 66vw, 100vw'} />;
 }

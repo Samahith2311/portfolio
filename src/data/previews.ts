@@ -5,7 +5,7 @@ import ev from '@/assets/projects/ev.jpg';
 import orrery from '@/assets/projects/orrery.jpg';
 import sentinel from '@/assets/projects/sentinel.jpg';
 
-/** Screenshots for projects that are in the full list but not in the selected work. */
+/** Screenshots that open from the full list. The selected work shows some of them too. */
 export const previews: Readonly<Record<string, { image: StaticImageData; alt: string }>> = {
   orrery: { image: orrery, alt: 'The Orrery: a brass mechanical solar system' },
   critter: { image: critter, alt: 'Critter Quest title art: three small 3D creatures on stone pedestals' },
