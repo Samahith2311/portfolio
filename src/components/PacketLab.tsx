@@ -59,8 +59,8 @@ export function PacketLab() {
               key={i}
               type="button"
               onClick={() => toggle(i)}
-              className={`flex min-h-0 touch-manipulation flex-col justify-between overflow-hidden border-2 border-line p-1.5 text-left font-mono transition-colors duration-200 md:p-3 ${
-                state === 'lost' ? 'border-dashed text-soft' : state === 'rebuilt' ? 'text-ink' : i === PARITY ? 'border-soft bg-soft text-paper' : 'border-ink bg-ink text-paper dark:border-line dark:bg-line'
+              className={`flex min-h-0 touch-manipulation flex-col justify-between overflow-hidden border-2 p-1.5 text-left font-mono transition-colors duration-200 md:p-3 ${
+                state === 'lost' ? 'border-dashed border-line text-soft' : state === 'rebuilt' ? 'border-line text-ink' : i === PARITY ? 'border-soft bg-soft text-paper' : 'border-ink bg-ink text-paper dark:border-line dark:bg-line'
               }`}
             >
               <span className="font-sans text-base font-semibold max-md:[font-stretch:75%]">
