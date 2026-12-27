@@ -2,6 +2,8 @@ import { HANDSHAKE, THREADS } from '../threads/shapes.ts';
 import { commits } from '../threads/commits.ts';
 import type { Tile } from '../threads/field.ts';
 
+export { commits };
+
 /** Seconds: the first commit leaves the stream, the last one leaves, and how long each takes to land. */
 const FIRST = 0.25;
 const LAST = 2.1;

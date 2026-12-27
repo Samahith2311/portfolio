@@ -6,9 +6,9 @@ import { profile } from '@/data/profile';
 import { projects } from '@/data/projects';
 import { activeDays, countCommits, formatDay, formatNumber, formatSpan, totalCommits } from '@/lib/history';
 import { openingEnded, openingStarted, openingWanted, skipOpening } from '@/lib/opening/state';
+import { useIsPhone } from '@/lib/phone';
 import { useIsDark } from '@/lib/theme';
-import { commits } from '@/lib/threads/commits';
-import { ThreadField, type FieldLayout } from '@/lib/threads/field';
+import type { FieldLayout, ThreadField } from '@/lib/threads/field';
 import { HANDSHAKE, THREADS } from '@/lib/threads/shapes';
 import { algorithms, type Algorithm } from '@/lib/threads/sorts';
 
@@ -21,6 +21,7 @@ const describe = (id: number) => {
 
 export function Hero() {
   const dark = useIsDark();
+  const phone = useIsPhone();
   const hero = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const intro = useRef<HTMLDivElement>(null);
@@ -36,6 +37,7 @@ export function Hero() {
   const [picked, setPicked] = useState<number | null>(null);
 
   useEffect(() => {
+    if (phone !== false) return;
     const [section, surface, heading] = [hero.current!, canvas.current!, title.current!];
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const family = getComputedStyle(heading).fontFamily;
@@ -94,7 +96,7 @@ export function Hero() {
           opacity: drawing.threadOpacity,
           onLanded(landed) {
             drawing.landed(landed);
-            if (count.current && landed) count.current.textContent = `${countCommits(landed)} by ${formatDay(commits[landed - 1].day)}`;
+            if (count.current && landed) count.current.textContent = `${countCommits(landed)} by ${formatDay(loaded.commits[landed - 1].day)}`;
           },
           onEnd: end,
         });
@@ -106,7 +108,7 @@ export function Hero() {
 
     let cancelled = false;
     let stop = () => {};
-    document.fonts.load(`800 100px ${family}`).then(() => {
+    Promise.all([import('@/lib/threads/field'), document.fonts.load(`800 100px ${family}`)]).then(([{ ThreadField }]) => {
       if (cancelled) return;
       const drawing = new ThreadField(surface, document.documentElement.dataset.theme === 'dark', calm, {
         onReady() {
@@ -158,7 +160,7 @@ export function Hero() {
       cancelled = true;
       stop();
     };
-  }, []);
+  }, [phone]);
 
   const pick = (id: number | null, y?: number) => {
     setPicked(id);
@@ -189,7 +191,7 @@ export function Hero() {
 
   const current = describe(picked ?? HANDSHAKE);
   return (
-    <section ref={hero} className="@container relative h-[calc(100svh-3.5rem)] max-h-[1040px] min-h-[700px] overflow-hidden" aria-label="Introduction">
+    <section ref={hero} className="@container relative hidden h-[calc(100svh-3.5rem)] max-h-[1040px] min-h-[700px] overflow-hidden md:block" aria-label="Introduction">
       <div className="page pointer-events-none relative z-[1] pt-6 md:pt-8">
         <div ref={intro} className="grid gap-x-16 gap-y-4 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-end dark:md:w-[35rem] dark:lg:grid-cols-1">
           <p className="max-w-[26em] text-lg font-medium md:text-xl [&_a]:pointer-events-auto">
