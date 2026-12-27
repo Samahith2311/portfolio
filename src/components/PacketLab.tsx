@@ -23,17 +23,15 @@ type State = 'received' | 'lost' | 'rebuilt';
 function repair(lost: number[]) {
   const missing = lost.filter((i) => i !== PARITY);
   if (lost.length === 1) {
-    const [i] = missing;
-    const rest = packets.filter((_, j) => j !== i).map(([first]) => hex(first));
-    return `Rebuilt from parity, with no resend. XOR the other five, byte by byte. For the first byte: ${rest.join(' ^ ')} = ${hex(packets[i][0])}`;
+    return `Packet ${missing[0] + 1} rebuilt from the other five. Nothing was sent again.`;
   }
-  return `Too much is missing for one parity packet, so the receiver asked for packet ${missing.map((i) => i + 1).join(' and ')} again and the sender resent from its buffer.`;
+  return `Too much for one parity packet, so packet ${missing.map((i) => i + 1).join(' and ')} came again.`;
 }
 
-/** Five packets of one frame and their parity packet. Lose one and watch it come back. */
+/** Five packets of one frame and their parity packet. Lose one and watch it come back. Fills the space it is given. */
 export function PacketLab() {
   const [states, setStates] = useState<State[]>(() => packets.map(() => 'received'));
-  const [note, setNote] = useState('Five packets of one frame and a parity packet. Press any of them to lose it.');
+  const [note, setNote] = useState('Tap a packet to lose it.');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -43,8 +41,8 @@ export function PacketLab() {
     setStates(next);
     const lost = next.flatMap((state, i) => (state === 'lost' ? [i] : []));
     if (!lost.length) return setNote('All six arrived.');
-    if (lost.every((i) => i === PARITY)) return setNote('Only the parity packet is gone, so nothing needs repair.');
-    setNote('Lost. You have a moment to lose another one before the receiver reacts.');
+    if (lost.every((i) => i === PARITY)) return setNote('Only parity is gone, so nothing needs repair.');
+    setNote('Lost. Quick, lose another one.');
     timer.current = setTimeout(() => {
       setStates(next.map((state, i) => (state === 'lost' && i !== PARITY ? 'rebuilt' : state)));
       setNote(repair(lost));
@@ -52,8 +50,8 @@ export function PacketLab() {
   };
 
   return (
-    <div>
-      <div role="group" aria-label="Five data packets and one parity packet. Press one to lose it." className="grid grid-cols-6 gap-1 md:gap-2">
+    <div className="flex h-full flex-col">
+      <div role="group" aria-label="Five data packets and one parity packet. Press one to lose it." className="grid min-h-0 flex-1 grid-cols-6 gap-1 md:gap-2">
         {packets.map((bytes, i) => {
           const state = states[i];
           return (
@@ -61,23 +59,23 @@ export function PacketLab() {
               key={i}
               type="button"
               onClick={() => toggle(i)}
-              className={`flex min-h-52 flex-col justify-between border-2 border-ink p-2 text-left font-mono transition-colors duration-200 md:min-h-72 md:p-3 ${
+              className={`flex min-h-0 touch-manipulation flex-col justify-between overflow-hidden border-2 border-ink p-1.5 text-left font-mono transition-colors duration-200 md:p-3 ${
                 state === 'lost' ? 'border-dashed text-soft' : state === 'rebuilt' ? 'text-ink' : i === PARITY ? 'bg-soft text-paper' : 'bg-ink text-paper'
               }`}
             >
-              <span className="font-sans text-sm font-semibold max-md:text-[0.75rem]">
+              <span className="font-sans text-base font-semibold max-md:[font-stretch:75%]">
                 {i !== PARITY && <span className="sr-only">Packet </span>}
                 {label(i)}
                 <span className="sr-only">{i === PARITY ? ' packet, ' : ', '}{state}. </span>
               </span>
-              <span className="text-lg leading-8 md:text-xl md:leading-10">
-                {state === 'lost' ? <span className="font-sans text-sm">Lost</span> : bytes.map((byte, k) => <span key={k} className="block">{hex(byte)}</span>)}
+              <span className="text-lg leading-7 md:text-xl md:leading-10 [@media(height<38rem)]:text-base [@media(height<38rem)]:leading-5">
+                {state === 'lost' ? <span className="font-sans text-base">Lost</span> : bytes.map((byte, k) => <span key={k} className="block">{hex(byte)}</span>)}
               </span>
             </button>
           );
         })}
       </div>
-      <p className="mt-4 min-h-20 max-w-[60ch] text-soft" aria-live="polite">{note}</p>
+      <p className="mt-2 min-h-13 text-soft" aria-live="polite">{note}</p>
     </div>
   );
 }
