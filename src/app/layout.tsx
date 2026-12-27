@@ -19,7 +19,7 @@ const redHat = localFont({
   preload: false,
 });
 
-const description = `Founder of Handshake NFC and Computer Science student at ${profile.college}, class of ${profile.classOf}. I build software end to end.`;
+const description = 'Founder of Handshake NFC and Computer Science student. I build software end to end.';
 
 export const metadata: Metadata = {
   title: profile.name,
