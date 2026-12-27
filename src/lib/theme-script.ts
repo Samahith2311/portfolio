@@ -1,4 +1,10 @@
 export const THEME_KEY = 'theme';
+export const OPENING_KEY = 'opening';
 
-/** Runs before first paint, so the page never flashes the wrong theme. */
-export const themeScript = `(()=>{let t;try{t=localStorage.getItem('${THEME_KEY}')}catch{}document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()`;
+/**
+ * Runs before first paint. It sets the theme, so the page never flashes the
+ * wrong one, and decides whether this visit gets the opening: once per visit,
+ * from the top of the page, and never with reduced motion. If the opening has
+ * not started after four seconds the page stops waiting for it.
+ */
+export const themeScript = `(()=>{const e=document.documentElement;let t,o;try{t=localStorage.getItem('${THEME_KEY}');o=sessionStorage.getItem('${OPENING_KEY}')}catch{}e.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(!o&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){e.dataset.opening='';setTimeout(()=>{if(e.dataset.opening==='')delete e.dataset.opening},4000)}})()`;
