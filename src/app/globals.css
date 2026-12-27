@@ -105,16 +105,6 @@
   }
 }
 
-/* A section the browser may skip until it is near. Set --tall and --wide to its usual height on phones and desktops. */
-@utility later {
-  content-visibility: auto;
-  contain-intrinsic-height: auto var(--tall);
-
-  @media (width >= 48rem) {
-    contain-intrinsic-height: auto var(--wide);
-  }
-}
-
 /* A link inside or beside running text. */
 @utility link {
   text-decoration: underline 1px;

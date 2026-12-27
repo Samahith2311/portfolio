@@ -11,7 +11,7 @@ import { countCommits, formatSpan } from '@/lib/history';
 
 export function Work() {
   return (
-    <section id="work" aria-labelledby="work-title" className="page later pt-24 [--tall:3300px] [--wide:3500px] md:pt-40">
+    <section id="work" aria-labelledby="work-title" className="page pt-24 md:pt-40">
       <h2 id="work-title" className="sr-only">Selected work</h2>
       <div className="space-y-24 md:space-y-40">
         <Piece id="zerotrust">

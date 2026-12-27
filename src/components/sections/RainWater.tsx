@@ -65,7 +65,7 @@ export function RainWater() {
   };
 
   return (
-    <section aria-labelledby="rain-title" className="page later pt-24 [--tall:1250px] [--wide:910px] md:pt-40">
+    <section aria-labelledby="rain-title" className="page pt-24 md:pt-40">
       <div className="grid gap-x-6 gap-y-10 md:grid-cols-12">
         <div className="min-w-0 md:col-span-7">
           <h2 id="rain-title" className="text-2xl">Trapping rain water</h2>

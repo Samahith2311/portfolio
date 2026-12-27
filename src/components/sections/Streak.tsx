@@ -5,7 +5,7 @@ const days = Array.from({ length: streak.length }, (_, i) => i < streak.day);
 export function Streak() {
   const { byLevel } = streak;
   return (
-    <section aria-labelledby="streak-title" className="page later pt-24 [--tall:750px] [--wide:540px] md:pt-40">
+    <section aria-labelledby="streak-title" className="page pt-24 md:pt-40">
       <h2 id="streak-title" className="text-2xl md:text-3xl">Day {streak.day} of {streak.length}</h2>
       <div aria-hidden="true" className="mt-8 grid grid-cols-[repeat(73,minmax(0,1fr))] gap-y-3 md:grid-cols-[repeat(365,minmax(0,1fr))]">
         {days.map((done, i) => (
