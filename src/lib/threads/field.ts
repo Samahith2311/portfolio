@@ -6,6 +6,8 @@ const SORT_SECONDS = 5.2;
 const GROW_SECONDS = 3.6;
 const MORPH_SECONDS = 1.5;
 const GATHER_SECONDS = 0.75;
+/** Time to read the name, and for the browser to get the first frame on screen. */
+const HOLD_MS = 900;
 
 type Phase = 'idle' | 'gather' | 'sort' | 'grow' | 'morph';
 
@@ -73,6 +75,7 @@ export class ThreadField {
   private last = 0;
   private visible = true;
   private started = false;
+  private hold: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -100,11 +103,13 @@ export class ThreadField {
     this.drawName();
     if (!this.started) return this.start();
     if (this.phase !== 'morph') this.top = this.restingTop;
+    if (this.hold) this.paint();
     this.wake();
   }
 
   setTheme(dark: boolean) {
     if (dark === this.dark) return;
+    this.release();
     this.dark = dark;
     this.picked = null;
     this.pen = this.grown = 1;
@@ -113,6 +118,7 @@ export class ThreadField {
   }
 
   sort(algorithm: Algorithm) {
+    this.release();
     this.plan(algorithm);
     this.picked = null;
     this.pen = this.calm.matches ? 1 : 0;
@@ -120,6 +126,7 @@ export class ThreadField {
   }
 
   pick(id: number | null, y = this.nameTop - 72) {
+    if (id !== null) this.release();
     this.picked = id;
     this.pointerY = y;
     this.wake();
@@ -148,6 +155,7 @@ export class ThreadField {
   }
 
   destroy() {
+    this.release();
     cancelAnimationFrame(this.frame);
     this.visible = false;
   }
@@ -163,6 +171,7 @@ export class ThreadField {
 
   private start() {
     this.started = true;
+    if (!this.calm.matches) this.hold = setTimeout(() => this.release(), HOLD_MS);
     this.top = this.restingTop;
     this.plan('quick');
     const still = this.calm.matches;
@@ -209,8 +218,14 @@ export class ThreadField {
     return 1.2 + Math.sqrt(projects[id].commits / heaviest) * Math.min(6.5, this.slot * 0.3);
   }
 
+  private release() {
+    clearTimeout(this.hold);
+    this.hold = undefined;
+    this.wake();
+  }
+
   private wake() {
-    if (!this.frame && this.visible) this.frame = requestAnimationFrame(this.step);
+    if (!this.frame && this.visible && !this.hold) this.frame = requestAnimationFrame(this.step);
   }
 
   private step = (now: number) => {
