@@ -195,7 +195,7 @@ export function Hero() {
 
       <h1
         ref={title}
-        className={`pointer-events-none absolute bottom-7 left-5 text-[calc((100cqw-2.5rem)/4.1)] leading-none font-extrabold whitespace-nowrap [font-stretch:75%] md:bottom-9 md:left-10 md:text-[calc((100cqw-5rem)/5.88)] md:[font-stretch:100%] ${ready ? 'opacity-0' : ''}`}
+        className={`pointer-events-none absolute bottom-7 left-5 text-[calc((100cqw-2.5rem)/4.14)] leading-none font-extrabold whitespace-nowrap [font-stretch:75%] md:bottom-9 md:left-10 md:text-[calc((100cqw-5rem)/5.92)] md:[font-stretch:100%] ${ready ? 'opacity-0' : ''}`}
         style={{ marginBottom: '-0.2em' }}
       >
         {profile.name}
