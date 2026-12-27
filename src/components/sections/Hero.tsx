@@ -10,7 +10,9 @@ import { openingEnded, openingStarted, openingWanted, skipOpening } from '@/lib/
 import type { Portrait } from '@/lib/portrait';
 import { typeOut } from '@/lib/typing';
 import { rainSource } from '@/lib/rain';
-import { drawHanging, hangingTile, knots, type Hanger } from '@/lib/threads/hanging';
+import { across, drawHanging, hangingTile, knots, type Hanger } from '@/lib/threads/hanging';
+import { THREADS } from '@/lib/threads/shapes';
+import { Strings } from '@/lib/threads/strings';
 
 /** From here up the hero is laid out across the screen: my name along the top, me to the right, the words to the left. */
 const WIDE = 1024;
@@ -36,9 +38,12 @@ export function Hero() {
     let until = openingWanted() && scrollY < 40 ? -1 : today;
     let hanger: Hanger = { left: 0, right: 0, top: 0, bottom: 0 };
     let marks = knots(hanger);
+    let palette = colours();
+    const strings = new Strings();
+    const still = calm();
     const paint = () => {
       ctx.clearRect(0, 0, surface.clientWidth, surface.clientHeight);
-      if (until >= 0) drawHanging(ctx, hanger, marks, until, colours());
+      if (until >= 0) drawHanging(ctx, hanger, marks, until, palette, strings);
     };
     const fit = () => {
       const [width, height] = [surface.clientWidth, surface.clientHeight];
@@ -50,8 +55,35 @@ export function Hero() {
       const top = baseline.current!.getBoundingClientRect().bottom - section.getBoundingClientRect().top + gap;
       hanger = { left: margin, right: width - margin, top, bottom: height };
       marks = knots(hanger);
+      strings.fit(top, height, (hanger.right - hanger.left) / THREADS);
       paint();
     };
+
+    /* The threads bend while a pointer moves among them. A finger is busy scrolling, so a touch plucks them once. */
+    let frame = 0;
+    let last = 0;
+    const swing = (now: number) => {
+      const moving = strings.step(last ? Math.min(0.032, (now - last) / 1000) : 0.016);
+      last = now;
+      paint();
+      frame = moving ? requestAnimationFrame(swing) : 0;
+    };
+    const bend = (how: (x: number, y: number, across: (thread: number) => number) => void, x: number, y: number) => {
+      if (until !== today || still.matches) return;
+      const box = surface.getBoundingClientRect();
+      how(x - box.left, y - box.top, (thread) => across(hanger, thread));
+      if (frame) return;
+      last = 0;
+      frame = requestAnimationFrame(swing);
+    };
+    const onMove = ({ pointerType, clientX, clientY }: PointerEvent) => {
+      if (pointerType === 'mouse') bend((...at) => strings.hold(...at), clientX, clientY);
+    };
+    const onDown = ({ clientX, clientY }: PointerEvent) => bend((...at) => strings.pluck(...at), clientX, clientY);
+    const onLeave = () => bend(() => strings.release(), 0, 0);
+    section.addEventListener('pointermove', onMove, { passive: true });
+    section.addEventListener('pointerdown', onDown, { passive: true });
+    section.addEventListener('pointerleave', onLeave);
     const end = () => {
       until = today;
       paint();
@@ -72,7 +104,7 @@ export function Hero() {
           tiles: loaded.commits.map(({ thread, day, at: nth, of }) => hangingTile(at.get(`${thread} ${day}`)!, nth, of)),
           /* On phones the words sit on the page's own colour, in front of the drawing. */
           quiet: [[0, 0, surface.clientWidth, hanger.top], surface.clientWidth < WIDE ? [0, 0, 0, 0] : [text.left - place.left, text.top - place.top, text.right - place.left, text.bottom - place.top]],
-          ...colours(),
+          ...palette,
           opacity: 1,
           onLanded(landed) {
             if (!landed) return;
@@ -102,11 +134,16 @@ export function Hero() {
     document.addEventListener('visibilitychange', hidden);
     const themes = new MutationObserver(() => {
       skipOpening();
+      palette = colours();
       paint();
     });
     themes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => {
       gone = true;
+      cancelAnimationFrame(frame);
+      section.removeEventListener('pointermove', onMove);
+      section.removeEventListener('pointerdown', onDown);
+      section.removeEventListener('pointerleave', onLeave);
       resizer.disconnect();
       themes.disconnect();
       for (const type of skips) removeEventListener(type, skipOpening);

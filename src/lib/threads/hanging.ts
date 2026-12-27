@@ -1,6 +1,7 @@
 import { projects } from '../../data/projects.ts';
 import { activeDays, busiestDay, dayIndex } from '../history.ts';
 import { HANDSHAKE, THREADS } from './shapes.ts';
+import type { Strings } from './strings.ts';
 
 const DAYS = activeDays.length;
 
@@ -31,7 +32,7 @@ export interface Knot {
 }
 
 const rowHeight = ({ top, bottom }: Hanger) => (bottom - top) / DAYS;
-const across = ({ left, right }: Hanger, thread: number) => left + ((thread + 0.5) * (right - left)) / THREADS;
+export const across = ({ left, right }: Hanger, thread: number) => left + ((thread + 0.5) * (right - left)) / THREADS;
 /** Newest day at the top, one row per day I committed. */
 const down = (hanger: Hanger, day: number) => hanger.top + (DAYS - dayIndex(day) - 0.5) * rowHeight(hanger);
 
@@ -52,25 +53,37 @@ export function hangingTile(knot: Knot, at: number, of: number): Tile {
 }
 
 /** Threads up to a day in my history. Each one hangs from my name down to its first commit. */
-export function drawHanging(ctx: CanvasRenderingContext2D, hanger: Hanger, marks: readonly Knot[], until: number, colours: { line: string; accent: string }) {
+export function drawHanging(ctx: CanvasRenderingContext2D, hanger: Hanger, marks: readonly Knot[], until: number, colours: { line: string; accent: string }, strings?: Strings) {
   const reached = until >= activeDays[DAYS - 1] ? hanger.top : down(hanger, until);
   /* Wider spaces between the threads can carry a slightly heavier line. */
   const weight = hanger.right - hanger.left > 900 ? 2 : 1.4;
   const paint = (mine: (thread: number) => boolean) => {
     projects.forEach(({ days }, thread) => {
       if (!mine(thread) || days[0][0] > until) return;
-      ctx.fillRect(across(hanger, thread) - weight / 2, reached, weight, down(hanger, days[0][0]) - reached);
+      const [x, end] = [across(hanger, thread), down(hanger, days[0][0])];
+      if (!strings?.isBent(thread)) {
+        ctx.fillRect(x - weight / 2, reached, weight, end - reached);
+        return;
+      }
+      ctx.beginPath();
+      for (let y = reached; ; y = Math.min(end, y + 12)) {
+        ctx.lineTo(x + strings.aside(thread, y), y);
+        if (y >= end) break;
+      }
+      ctx.stroke();
     });
     ctx.beginPath();
     for (const { thread, day, x, y, w, h } of marks) {
       if (!mine(thread) || day > until) continue;
-      ctx.moveTo(x + w, y);
-      ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+      const at = strings?.isBent(thread) ? x + strings.aside(thread, y) : x;
+      ctx.moveTo(at + w, y);
+      ctx.ellipse(at, y, w, h, 0, 0, Math.PI * 2);
     }
     ctx.fill();
   };
-  ctx.fillStyle = colours.line;
+  ctx.lineWidth = weight;
+  ctx.fillStyle = ctx.strokeStyle = colours.line;
   paint((thread) => thread !== HANDSHAKE);
-  ctx.fillStyle = colours.accent;
+  ctx.fillStyle = ctx.strokeStyle = colours.accent;
   paint((thread) => thread === HANDSHAKE);
 }
