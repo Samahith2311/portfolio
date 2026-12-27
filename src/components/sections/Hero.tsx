@@ -68,7 +68,8 @@ export function Hero() {
         openingStarted(loaded.playStream({
           over: surface,
           tiles: loaded.commits.map(({ thread, day, at: nth, of }) => hangingTile(at.get(`${thread} ${day}`)!, nth, of)),
-          quiet: [[0, 0, surface.clientWidth, hanger.top], [text.left - place.left, text.top - place.top, text.right - place.left, text.bottom - place.top]],
+          /* On phones the words sit on the page's own colour, in front of the drawing. */
+          quiet: [[0, 0, surface.clientWidth, hanger.top], surface.clientWidth < WIDE ? [0, 0, 0, 0] : [text.left - place.left, text.top - place.top, text.right - place.left, text.bottom - place.top]],
           ...colours(),
           opacity: 1,
           onLanded(landed) {
