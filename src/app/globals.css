@@ -136,6 +136,13 @@
   }
 }
 
+/* While the opening plays, a running count stands in for the note beside it. */
+@utility note {
+  :root[data-opening] & {
+    visibility: hidden;
+  }
+}
+
 /* The one filled button style. */
 @utility button {
   min-height: 2.75rem;

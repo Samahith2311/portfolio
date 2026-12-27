@@ -1,10 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react';
+import { SkipOpening } from '@/components/SkipOpening';
 import { profile } from '@/data/profile';
 import { projects } from '@/data/projects';
-import { activeDays, countCommits, formatNumber, formatSpan, totalCommits } from '@/lib/history';
+import { activeDays, countCommits, formatDay, formatNumber, formatSpan, totalCommits } from '@/lib/history';
+import { openingEnded, openingStarted, openingWanted, skipOpening } from '@/lib/opening/state';
 import { useIsDark } from '@/lib/theme';
+import { commits } from '@/lib/threads/commits';
 import { ThreadField, type FieldLayout } from '@/lib/threads/field';
 import { HANDSHAKE, THREADS } from '@/lib/threads/shapes';
 import { algorithms, type Algorithm } from '@/lib/threads/sorts';
@@ -24,6 +27,7 @@ export function Hero() {
   const title = useRef<HTMLHeadingElement>(null);
   const baseline = useRef<HTMLSpanElement>(null);
   const progress = useRef<HTMLSpanElement>(null);
+  const count = useRef<HTMLSpanElement>(null);
   const tip = useRef<HTMLDivElement>(null);
   const field = useRef<ThreadField>(null);
   const touching = useRef(false);
@@ -67,12 +71,48 @@ export function Hero() {
       return { grid: read('--grid'), ink: read('--ink'), accent: read('--accent') };
     };
 
+    /* Three.js is only fetched for a visit that gets the opening. If it is slow to arrive, the hero starts without it. */
+    const opening = openingWanted() && scrollY < 40;
+    const stream = opening ? Promise.race([import('@/lib/opening/stream'), new Promise<null>((give) => setTimeout(give, 2500, null))]).catch(() => null) : null;
+    const play = async (drawing: ThreadField) => {
+      const loaded = await stream;
+      if (cancelled) return;
+      const end = () => {
+        drawing.endOpening();
+        openingEnded();
+      };
+      if (!loaded || document.hidden || scrollY >= 40) return end();
+      const { intro: text } = measure();
+      const { ink, accent } = palette();
+      try {
+        const stop = loaded.playStream({
+          over: surface,
+          tiles: drawing.tiles(),
+          quiet: [20, 24, text.right, text.bottom],
+          ink,
+          accent,
+          opacity: drawing.threadOpacity,
+          onLanded(landed) {
+            drawing.landed(landed);
+            if (count.current && landed) count.current.textContent = `${countCommits(landed)} by ${formatDay(commits[landed - 1].day)}`;
+          },
+          onEnd: end,
+        });
+        openingStarted(stop);
+      } catch {
+        end(); /* No WebGL. */
+      }
+    };
+
     let cancelled = false;
     let stop = () => {};
     document.fonts.load(`800 100px ${family}`).then(() => {
       if (cancelled) return;
       const drawing = new ThreadField(surface, document.documentElement.dataset.theme === 'dark', calm, {
-        onReady: () => setReady(true),
+        onReady() {
+          setReady(true);
+          if (opening) play(drawing);
+        },
         onProgress(comparisons, moves) {
           if (progress.current) progress.current.textContent = `${formatNumber(comparisons)} comparisons, ${formatNumber(moves)} moves.`;
         },
@@ -85,13 +125,18 @@ export function Hero() {
           const top = touching.current ? y - h - 36 : y - h / 2;
           box.style.transform = `translate(${Math.round(Math.max(margin, Math.min(section.clientWidth - margin - w, left)))}px, ${Math.round(Math.max(4, top))}px)`;
         },
-      });
+      }, opening);
       field.current = drawing;
       const fit = () => drawing.resize(measure(), palette());
       const resizer = new ResizeObserver(fit);
       resizer.observe(section);
       resizer.observe(intro.current!);
+      const skips = ['wheel', 'touchmove', 'pointerdown', 'keydown', 'resize'] as const;
+      const hidden = () => { if (document.hidden) skipOpening(); };
+      for (const type of skips) addEventListener(type, skipOpening, { passive: true });
+      document.addEventListener('visibilitychange', hidden);
       const themes = new MutationObserver(() => {
+        skipOpening();
         setPicked(null);
         drawing.setTheme(document.documentElement.dataset.theme === 'dark');
         fit();
@@ -103,6 +148,9 @@ export function Hero() {
         resizer.disconnect();
         themes.disconnect();
         viewer.disconnect();
+        for (const type of skips) removeEventListener(type, skipOpening);
+        document.removeEventListener('visibilitychange', hidden);
+        skipOpening();
         drawing.destroy();
       };
     });
@@ -156,15 +204,19 @@ export function Hero() {
               ))}
               <button type="button" className="control lg:ml-auto" onClick={() => sort(algorithm)}>Shuffle</button>
             </div>
-            <p className="mt-2 max-w-[44ch] text-soft">
-              <span className="dark:hidden">
-                Each line is one of my 36 projects, being sorted by its first commit. <Invite />
-                <span ref={progress} className="hidden h-[1.625rem] whitespace-nowrap [contain:strict] md:block" />
-              </span>
-              <span className="hidden dark:inline">
-                {formatNumber(totalCommits)} commits. Each line is one of my 36 projects, each row one of the {activeDays.length} days I committed, and the marks grow with the day’s work. <Invite />
-              </span>
-            </p>
+            <div className="relative mt-2 max-w-[44ch]">
+              <SkipOpening />
+              <p className="text-soft">
+                <span ref={count} aria-hidden="true" className="absolute inset-x-0 top-0 hidden text-ink in-data-opening:block" />
+                <span className="note dark:hidden">
+                  Each line is one of my 36 projects, being sorted by its first commit. <Invite />
+                  <span ref={progress} className="hidden h-[1.625rem] whitespace-nowrap [contain:strict] md:block" />
+                </span>
+                <span className="note hidden dark:inline">
+                  {formatNumber(totalCommits)} commits. Each line is one of my 36 projects, each row one of the {activeDays.length} days I committed, and the marks grow with the day’s work. <Invite />
+                </span>
+              </p>
+            </div>
           </div>
         </div>
       </div>
