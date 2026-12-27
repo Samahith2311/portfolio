@@ -86,6 +86,7 @@ export class ThreadField {
   /* ---------- controls ---------- */
 
   resize(layout: FieldLayout, palette: Palette) {
+    if (!this.canvas.clientWidth || !this.canvas.clientHeight || layout.name.size < 1) return;
     this.layout = layout;
     this.palette = palette;
     this.width = this.canvas.clientWidth;
