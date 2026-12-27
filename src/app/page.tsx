@@ -1,3 +1,4 @@
+import { BottomBar } from '@/components/BottomBar';
 import { Header } from '@/components/Header';
 import { RestOfPage } from '@/components/RestOfPage';
 import { AllProjects } from '@/components/sections/AllProjects';
@@ -7,6 +8,7 @@ import { Contact } from '@/components/sections/Contact';
 import { Handshake } from '@/components/sections/Handshake';
 import { Hero } from '@/components/sections/Hero';
 import { Journey } from '@/components/sections/Journey';
+import { PhoneHero } from '@/components/sections/PhoneHero';
 import { RainWater } from '@/components/sections/RainWater';
 import { Streak } from '@/components/sections/Streak';
 import { Work } from '@/components/sections/Work';
@@ -19,6 +21,7 @@ export default function Home() {
       </a>
       <Header />
       <main>
+        <PhoneHero />
         <Hero />
         <Handshake />
         <Work />
@@ -30,6 +33,7 @@ export default function Home() {
         <Journey />
       </main>
       <Contact />
+      <BottomBar />
       <RestOfPage />
     </>
   );

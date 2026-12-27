@@ -55,7 +55,11 @@
 
 @layer base {
   html {
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 1rem;
+
+    @media (width >= 48rem) {
+      scroll-padding-top: 5rem;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -143,8 +147,29 @@
   }
 }
 
+/* One place in the bottom bar. The section on screen is marked on the bar's top edge. */
+@utility bar {
+  min-height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -1px;
+  border-top: 3px solid transparent;
+  outline-offset: -4px;
+
+  &[aria-current] {
+    font-weight: 600;
+    border-color: var(--ink);
+  }
+}
+
+/* A thin edge of the page's own colour, so my hair stands clear of the letters behind it. */
+@utility cutout {
+  filter: drop-shadow(2.5px 0 0 var(--paper)) drop-shadow(-2.5px 0 0 var(--paper)) drop-shadow(0 -2.5px 0 var(--paper));
+}
+
 /* Until the page has started, sections off screen are not laid out. */
-:root[data-starting] :is(main > section + section, footer) {
+:root[data-starting] :is(main > section:not([aria-label]), footer) {
   content-visibility: auto;
   contain-intrinsic-size: auto 60rem;
 }
