@@ -451,6 +451,40 @@
   }
 }
 
+/* A change of theme spreads from its button in a circle. The colours must not fade as well, or the new page would arrive half old. */
+:root[data-rippling],
+:root[data-rippling] * {
+  transition: none !important;
+}
+
+:root::view-transition {
+  /* The page underneath stays usable. */
+  pointer-events: none;
+}
+
+:root::view-transition-old(root) {
+  animation: none;
+}
+
+:root::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: ripple 0.42s cubic-bezier(0.4, 0, 0.3, 1) both;
+
+  @media (width >= 48rem) {
+    animation-duration: 0.65s;
+  }
+}
+
+@keyframes ripple {
+  from {
+    clip-path: circle(0 at var(--ripple-x) var(--ripple-y));
+  }
+
+  to {
+    clip-path: circle(var(--ripple-reach) at var(--ripple-x) var(--ripple-y));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

@@ -8,6 +8,7 @@ import { profile } from '@/data/profile';
 import { activeDays, countCommits, formatDay } from '@/lib/history';
 import { openingEnded, openingStarted, openingWanted, skipOpening } from '@/lib/opening/state';
 import type { Portrait } from '@/lib/portrait';
+import { RIPPLE } from '@/lib/theme';
 import { typeOut } from '@/lib/typing';
 import { rainSource } from '@/lib/rain';
 import { across, drawHanging, hangingTile, knots, type Hanger } from '@/lib/threads/hanging';
@@ -81,6 +82,14 @@ export function Hero() {
     };
     const onDown = ({ clientX, clientY }: PointerEvent) => bend((...at) => strings.pluck(...at), clientX, clientY);
     const onLeave = () => bend(() => strings.release(), 0, 0);
+    /* A change of theme goes through the threads as it passes them. */
+    const onRipple = (event: Event) => {
+      if (section.getBoundingClientRect().bottom < 80) return;
+      const { x } = (event as CustomEvent<{ x: number }>).detail;
+      const speed = innerWidth * (innerWidth < 768 ? 2.6 : 1.7);
+      bend((left, y, place) => strings.wave(left, y, place, speed), x, surface.getBoundingClientRect().top + hanger.top + (hanger.bottom - hanger.top) * 0.3);
+    };
+    addEventListener(RIPPLE, onRipple);
     section.addEventListener('pointermove', onMove, { passive: true });
     section.addEventListener('pointerdown', onDown, { passive: true });
     section.addEventListener('pointerleave', onLeave);
@@ -141,6 +150,7 @@ export function Hero() {
     return () => {
       gone = true;
       cancelAnimationFrame(frame);
+      removeEventListener(RIPPLE, onRipple);
       section.removeEventListener('pointermove', onMove);
       section.removeEventListener('pointerdown', onDown);
       section.removeEventListener('pointerleave', onLeave);
