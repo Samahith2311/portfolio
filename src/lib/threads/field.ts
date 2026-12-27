@@ -63,6 +63,7 @@ export class ThreadField {
   private dim = 0;
   private picked: number | null = null;
   private pointerY = 0;
+  private labelWidths = new Map<number, number>();
   private labelBoxes: { id: number; left: number; right: number; top: number; bottom: number }[] = [];
   private frame = 0;
   private last = 0;
@@ -90,6 +91,7 @@ export class ThreadField {
     this.canvas.height = Math.round(this.height * this.ratio);
     this.slot = (this.width - layout.margin * 2) / THREADS;
     this.graph = commitGraph(this.slot, this.small ? 1.4 : 2, this.small ? 4.5 : 7);
+    this.labelWidths.clear();
     this.drawName();
     if (!this.started) return this.start();
     if (this.phase !== 'morph') this.top = this.restingTop;
@@ -362,7 +364,9 @@ export class ThreadField {
     ctx.font = this.layout.labelFont(id === HANDSHAKE ? 650 : 450, size);
     ctx.fillStyle = id === HANDSHAKE ? this.palette.accent : this.palette.ink;
     ctx.globalAlpha = this.labels * (this.picked === null || this.picked === id ? 1 : 0.4);
-    return { width: ctx.measureText(projects[id].name).width, size };
+    let width = this.labelWidths.get(id);
+    if (width === undefined) this.labelWidths.set(id, (width = ctx.measureText(projects[id].name).width));
+    return { width, size };
   }
 
   /** Light: name the threads along the top edge, biggest projects first, wherever there is room. */
