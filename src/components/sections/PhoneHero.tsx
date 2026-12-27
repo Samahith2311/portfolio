@@ -92,7 +92,7 @@ export function PhoneHero() {
     resizer.observe(surface);
     document.fonts.ready.then(() => { if (!gone) fit(); });
     if (until < 0) requestAnimationFrame(play);
-    const skips = ['wheel', 'touchmove', 'keydown', 'resize'] as const;
+    const skips = ['wheel', 'touchmove', 'keydown', 'scroll', 'resize'] as const;
     const hidden = () => { if (document.hidden) skipOpening(); };
     for (const type of skips) addEventListener(type, skipOpening, { passive: true });
     document.addEventListener('visibilitychange', hidden);
