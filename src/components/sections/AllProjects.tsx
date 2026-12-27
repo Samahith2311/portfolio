@@ -70,15 +70,15 @@ export function AllProjects() {
           const shot = previews[project.id];
           const open = preview === project.id;
           return (
-            <li key={project.id} id={`project-${project.id}`} className="border-b border-line bg-paper py-3 transition-colors duration-700 md:py-2">
-              <div className="grid grid-cols-[minmax(0,1fr)_10.5rem] items-center gap-x-4 md:min-h-11 md:grid-cols-[13rem_minmax(0,1.1fr)_minmax(0,1fr)_3rem_10.5rem] md:gap-x-6">
+            <li key={project.id} id={`project-${project.id}`} className="border-b border-line bg-paper py-3 transition-colors duration-700 lg:py-2">
+              <div className="grid grid-cols-[minmax(0,1fr)_10.5rem] items-center gap-x-4 lg:min-h-11 lg:grid-cols-[13rem_minmax(0,1.1fr)_minmax(0,1fr)_3rem_10.5rem] lg:gap-x-6">
                 <h3 className={project.id === 'handshake' ? 'text-accent' : ''}>{project.name}</h3>
-                <p className="text-soft max-md:order-1 max-md:col-span-2">{project.what}</p>
-                <ProjectThread days={project.days} accent={project.id === 'handshake'} className="max-md:order-2" />
+                <p className="text-soft max-lg:order-1 max-lg:col-span-2">{project.what}</p>
+                <ProjectThread days={project.days} accent={project.id === 'handshake'} className="max-lg:order-2" />
                 <p className="text-right">
                   {formatNumber(project.commits)}<span className="sr-only"> commits</span>
                 </p>
-                <p className="flex justify-end gap-x-4 max-md:order-3">
+                <p className="flex justify-end gap-x-4 max-lg:order-3">
                   {shot && (
                     <button type="button" className="link min-h-11" aria-expanded={open} aria-controls={`preview-${project.id}`} onClick={() => setPreview(open ? null : project.id)}>
                       {open ? 'Close' : 'Preview'}<span className="sr-only"> {project.name}</span>
