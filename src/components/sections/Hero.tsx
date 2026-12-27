@@ -145,7 +145,7 @@ export function Hero() {
       <div className="page pointer-events-none relative z-[1] pt-6 md:pt-8">
         <div ref={intro} className="grid gap-x-16 gap-y-4 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-end dark:md:w-[35rem] dark:lg:grid-cols-1">
           <p className="max-w-[26em] text-lg font-medium md:text-xl [&_a]:pointer-events-auto">
-            I build software end to end. I founded <a href="#handshake" className="link">Handshake NFC</a>, and I study Computer Science at {profile.college}, class of {profile.classOf}.
+            I build software end to end. I founded <a href="#handshake" className="link">Handshake NFC</a>, and I study Computer Science.
           </p>
           <div>
             <div role="group" aria-label="Sorting algorithm" className="pointer-events-auto flex flex-wrap gap-x-5 dark:hidden">
