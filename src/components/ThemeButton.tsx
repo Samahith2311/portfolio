@@ -2,9 +2,9 @@
 
 import { toggleTheme } from '@/lib/theme';
 
-export function ThemeButton() {
+export function ThemeButton({ className = 'link min-h-11' }: { className?: string }) {
   return (
-    <button type="button" onClick={toggleTheme} className="link min-h-11">
+    <button type="button" onClick={toggleTheme} className={className}>
       <span className="sr-only">Switch to </span>
       <span className="dark:hidden">Dark</span>
       <span className="hidden dark:inline">Light</span>

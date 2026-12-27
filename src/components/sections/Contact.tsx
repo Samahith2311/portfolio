@@ -2,7 +2,7 @@ import { elsewhere, profile } from '@/data/profile';
 
 export function Contact() {
   return (
-    <footer id="contact" className="page pt-24 pb-10 md:pt-40">
+    <footer id="contact" className="page pt-24 pb-28 md:pt-40 md:pb-10">
       <h2 className="text-lg">For internships, collaborations or a question about Handshake cards</h2>
       <a href={`mailto:${profile.email}`} className="link mt-4 inline-flex min-h-11 items-center text-[clamp(1.375rem,6.2vw,5.5rem)] leading-[1.15] font-semibold decoration-2">
         {profile.email}
