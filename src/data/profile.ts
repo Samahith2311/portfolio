@@ -3,8 +3,6 @@ import type { Link } from './types';
 export const profile = {
   name: 'Samahith A',
   email: 'samahith23@hotmail.com',
-  college: 'Maharaja Institute of Technology Mysore',
-  classOf: 2028,
 } as const;
 
 export const handshake = {
