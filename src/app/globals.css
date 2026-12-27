@@ -2,24 +2,24 @@
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/* Light is an engineering pad and a red pencil. Dark is a chalkboard. */
+/* Gruvbox. Every colour on the site comes from here, one accent per theme. */
 :root {
-  --paper: #e8eee3;
-  --grid: #d6e0d1;
-  --line: #b9c7b7;
-  --ink: #1b2b25;
-  --soft: #4a5c53;
-  --accent: #be2e1b;
+  --paper: #fbf1c7;
+  --grid: #ebdbb2;
+  --line: #d5c4a1;
+  --ink: #3c3836;
+  --soft: #665c54;
+  --accent: #9d0006;
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --paper: #1b342c;
-  --grid: #24413a;
-  --line: #416054;
-  --ink: #e6ede2;
-  --soft: #aabdb2;
-  --accent: #f0c04a;
+  --paper: #282828;
+  --grid: #3c3836;
+  --line: #504945;
+  --ink: #ebdbb2;
+  --soft: #a89984;
+  --accent: #fabd2f;
   color-scheme: dark;
 }
 
