@@ -1,0 +1,13 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+.env*
+.DS_Store
+
+# input material for the rebuild, not part of the site
+/source/
+/PROMPT.md
