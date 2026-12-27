@@ -1,17 +1,16 @@
 import { streak } from '@/data/streak';
 
-const days = Array.from({ length: streak.length }, (_, i) => i < streak.day);
+/** One upright line per day, as a single path. */
+const lines = (from: number, to: number, perRow: number) =>
+  Array.from({ length: to - from }, (_, i) => `M${((from + i) % perRow) + 0.5} ${Math.floor((from + i) / perRow) * 11}v8`).join('');
 
 export function Streak() {
   const { byLevel } = streak;
   return (
     <section aria-labelledby="streak-title" className="page pt-24 md:pt-40">
       <h2 id="streak-title" className="text-2xl md:text-3xl">Day {streak.day} of {streak.length}</h2>
-      <div aria-hidden="true" className="mt-8 grid grid-cols-[repeat(73,minmax(0,1fr))] gap-y-3 md:grid-cols-[repeat(365,minmax(0,1fr))]">
-        {days.map((done, i) => (
-          <span key={i} className={`h-8 justify-self-center md:h-20 ${done ? 'w-[60%] min-w-[2px] bg-ink' : 'w-px bg-line'}`} />
-        ))}
-      </div>
+      <Days perRow={73} className="h-52 md:hidden" />
+      <Days perRow={streak.length} className="hidden h-20 md:block" />
       <div className="mt-8 grid gap-x-6 gap-y-6 md:grid-cols-12">
         <p className="max-w-[48ch] text-lg md:col-span-6">
           On {streak.startedOn} I started a 365-day streak on Take U Forward: a problem every day. As of {streak.asOf} I have not missed one.
@@ -27,5 +26,15 @@ export function Streak() {
         </div>
       </div>
     </section>
+  );
+}
+
+function Days({ perRow, className }: { perRow: number; className: string }) {
+  const height = Math.ceil(streak.length / perRow) * 11 - 3;
+  return (
+    <svg aria-hidden="true" viewBox={`0 0 ${perRow} ${height}`} preserveAspectRatio="none" className={`mt-8 w-full ${className}`}>
+      <path d={lines(streak.day, streak.length, perRow)} vectorEffect="non-scaling-stroke" className="stroke-line" />
+      <path d={lines(0, streak.day, perRow)} vectorEffect="non-scaling-stroke" className="stroke-ink stroke-[2.5]" />
+    </svg>
   );
 }
