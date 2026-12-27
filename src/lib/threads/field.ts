@@ -63,6 +63,7 @@ export class ThreadField {
   private dim = 0;
   private picked: number | null = null;
   private pointerY = 0;
+  private labelBoxes: { id: number; left: number; right: number; top: number; bottom: number }[] = [];
   private frame = 0;
   private last = 0;
   private visible = true;
@@ -117,13 +118,15 @@ export class ThreadField {
     this.wake();
   }
 
-  /** The thread nearest to a point, or null when the point is off the drawing. */
+  /** The thread whose label or line is nearest to a point, or null when the point is off the drawing. */
   threadAt(x: number, y: number): number | null {
     if (y < this.top - 28 || this.phase === 'morph') return null;
+    const label = this.labelBoxes.find((box) => x > box.left && x < box.right && y > box.top && y < box.bottom);
+    if (label) return label.id;
     const s = this.sampleAt(y);
     const slot = (x - this.layout.margin) / this.slot - 0.5;
     let best: number | null = null;
-    let distance = this.small ? 6 : 1.5;
+    let distance = this.small ? Infinity : 1.5;
     for (let id = 0; id < THREADS; id++) {
       if (this.shown.width[id][s] < 0.3) continue;
       const d = Math.abs(this.shown.x[id][s] - slot);
@@ -282,6 +285,7 @@ export class ThreadField {
       this.paintThread(picked, 1.5);
     }
     this.paintName();
+    this.labelBoxes = [];
     /* Below the name the Handshake thread carries on into the next section. */
     const width = this.small ? 3 : 4;
     const under = this.layout.name.baseline + 3;
@@ -372,6 +376,7 @@ export class ThreadField {
       if (taken.some(([a, b]) => x < b + 14 && x + width + 14 > a)) continue;
       taken.push([x, x + width]);
       ctx.fillText(projects[id].name, x, this.top - 10);
+      this.labelBoxes.push({ id, left: x - 4, right: x + width + 4, top: this.top - 28, bottom: this.top });
     }
   }
 
@@ -391,6 +396,7 @@ export class ThreadField {
       if (x - width < intro.right + 16 && y - size < intro.bottom) continue;
       taken.push(y);
       ctx.fillText(projects[id].name, x, y);
+      this.labelBoxes.push({ id, left: x - width - 4, right: x, top: y - size, bottom: y + 4 });
     }
   }
 }
