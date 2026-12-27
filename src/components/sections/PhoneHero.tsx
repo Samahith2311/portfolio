@@ -122,14 +122,14 @@ export function PhoneHero() {
       <Photo letters={letters} onTurn={setLetters} />
       <div className="relative z-[3] bg-paper px-5 pt-4 pb-[calc(4.25rem+env(safe-area-inset-bottom))] transition-colors duration-700">
         <p className="text-lg font-medium">
-          I build software end to end. I founded <a href="#handshake" className="link">Handshake NFC</a>, and I study Computer Science.
+          I build software end to end. I founded <a href="#handshake" className="link py-2.5">Handshake NFC</a>, and I study Computer Science.
         </p>
         <div className="relative mt-2 min-h-[3.25rem] text-soft">
           <SkipOpening />
           <span ref={count} aria-hidden="true" className="absolute inset-x-0 top-0 hidden text-ink in-data-opening:block" />
           <p role="status" className="note">
             {letters
-              ? <>Drawn with my C++ for <a href={rainSource} target="_blank" rel="noopener" className="link text-ink">Trapping rain water</a>. Tap for the photo.</>
+              ? <>Drawn with my C++ for <a href={rainSource} target="_blank" rel="noopener" className="link py-3 text-ink">Trapping rain water</a>. Tap for the photo.</>
               : <>One thread per project, one mark per day I committed. Tap my photo.</>}
           </p>
         </div>
