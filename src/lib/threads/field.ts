@@ -330,6 +330,8 @@ export class ThreadField {
       if (W[s] < 0.12) { flush(); continue; }
       const a = Math.max(0, s - 1);
       const b = Math.min(SAMPLES - 1, s + 1);
+      const straight = Math.abs(X[a] - X[s]) + Math.abs(X[b] - X[s]) < 0.001 && Math.abs(W[a] - W[s]) + Math.abs(W[b] - W[s]) < 0.02;
+      if (straight && left.length && s < SAMPLES - 1) continue;
       const dx = (X[b] - X[a]) * slot;
       const dy = (b - a) * h;
       const half = (W[s] + extra) / 2 / (Math.hypot(dx, dy) || 1);
