@@ -2,7 +2,6 @@ import { BottomBar } from '@/components/BottomBar';
 import { Header } from '@/components/Header';
 import { RestOfPage } from '@/components/RestOfPage';
 import { AllProjects } from '@/components/sections/AllProjects';
-import { Badges } from '@/components/sections/Badges';
 import { CommitLog } from '@/components/sections/CommitLog';
 import { Contact } from '@/components/sections/Contact';
 import { Handshake } from '@/components/sections/Handshake';
@@ -10,6 +9,7 @@ import { Hero } from '@/components/sections/Hero';
 import { Journey } from '@/components/sections/Journey';
 import { PhoneHero } from '@/components/sections/PhoneHero';
 import { RainWater } from '@/components/sections/RainWater';
+import { Skills } from '@/components/sections/Skills';
 import { Streak } from '@/components/sections/Streak';
 import { Work } from '@/components/sections/Work';
 
@@ -29,7 +29,7 @@ export default function Home() {
         <CommitLog />
         <RainWater />
         <Streak />
-        <Badges />
+        <Skills />
         <Journey />
       </main>
       <Contact />
