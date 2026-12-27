@@ -14,12 +14,14 @@ const END = LAST + LANDING + TRAIL;
 /** Distance from the camera to the page, in CSS pixels. At this depth one unit is one pixel. */
 const CAMERA = 1100;
 
+type Box = readonly [number, number, number, number];
+
 export interface StreamOptions {
   /** The canvas to cover, already drawn once. */
   over: HTMLCanvasElement;
   tiles: readonly Tile[];
-  /** Text that has to stay readable: left, top, right, bottom. */
-  quiet: readonly [number, number, number, number];
+  /** Two places with text that has to stay readable, each as left, top, right, bottom. */
+  quiet: readonly [Box, Box];
   line: string;
   accent: string;
   /** Opacity the threads are drawn with once they have landed. */
@@ -81,16 +83,19 @@ const fragmentShader = /* glsl */ `#version 300 es
   precision highp float;
   uniform vec3 line;
   uniform vec3 accent;
-  uniform vec4 quiet;
+  uniform vec4 quiet[2];
   uniform float opacity;
   in vec2 at;
   in float shade;
   in float tint;
   out vec4 colour;
 
+  float outside(vec4 box) {
+    return smoothstep(4.0, 40.0, length(max(max(box.xy - at, at - box.zw), 0.0)));
+  }
+
   void main() {
-    vec2 away = max(max(quiet.xy - at, at - quiet.zw), 0.0);
-    float clear = smoothstep(4.0, 40.0, length(away));
+    float clear = outside(quiet[0]) * outside(quiet[1]);
     colour = vec4(mix(line, accent, tint), shade * clear * mix(opacity, 1.0, tint));
   }
 `;
@@ -168,7 +173,7 @@ export function playStream({ over, tiles, quiet, line, accent, opacity, onLanded
     gl.useProgram(program);
     gl.uniform1f(at('speed'), 3600);
     gl.uniform2f(at('view'), width, height);
-    gl.uniform4f(at('quiet'), ...quiet);
+    gl.uniform4fv(at('quiet'), quiet.flat());
     gl.uniform3fv(at('line'), rgb(line));
     gl.uniform3fv(at('accent'), rgb(accent));
     gl.uniform1f(at('opacity'), opacity);

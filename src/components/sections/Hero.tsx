@@ -25,6 +25,7 @@ export function Hero() {
   const hero = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const baseline = useRef<HTMLSpanElement>(null);
+  const words = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -61,12 +62,13 @@ export function Hero() {
       const loaded = await Promise.race([import('@/lib/opening/stream'), new Promise<null>((give) => setTimeout(give, 2500, null))]).catch(() => null);
       if (gone) return;
       if (!loaded || document.hidden || scrollY >= 40) return end();
+      const [place, text] = [surface.getBoundingClientRect(), words.current!.getBoundingClientRect()];
       const at = new Map(marks.map((mark) => [`${mark.thread} ${mark.day}`, mark]));
       try {
         openingStarted(loaded.playStream({
           over: surface,
           tiles: loaded.commits.map(({ thread, day, at: nth, of }) => hangingTile(at.get(`${thread} ${day}`)!, nth, of)),
-          quiet: [0, 0, surface.clientWidth, hanger.top],
+          quiet: [[0, 0, surface.clientWidth, hanger.top], [text.left - place.left, text.top - place.top, text.right - place.left, text.bottom - place.top]],
           ...colours(),
           opacity: 1,
           onLanded(landed) {
@@ -119,7 +121,7 @@ export function Hero() {
         <span ref={baseline} aria-hidden="true" className="inline-block" />
       </h1>
       <Photo letters={letters} onTurn={setLetters} />
-      <div className="relative z-[3] bg-paper px-5 pt-4 pb-[calc(4.25rem+env(safe-area-inset-bottom))] transition-colors duration-700 md:px-10 md:pb-6 lg:absolute lg:bottom-10 lg:left-10 lg:w-[31cqw] lg:max-w-[40rem] lg:bg-transparent lg:p-0">
+      <div ref={words} className="relative z-[3] bg-paper px-5 pt-4 pb-[calc(4.25rem+env(safe-area-inset-bottom))] transition-colors duration-700 md:px-10 md:pb-6 lg:absolute lg:bottom-10 lg:left-10 lg:w-[31cqw] lg:max-w-[40rem] lg:bg-transparent lg:p-0">
         <p className="text-lg font-medium xl:text-xl xl:font-medium 2xl:text-[2rem] 2xl:leading-[2.5rem]">
           I build software end to end. I founded <a href="#handshake" className="link py-2.5 text-accent">Handshake NFC</a>, and I study Computer Science.
         </p>
