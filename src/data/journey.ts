@@ -9,7 +9,6 @@ export const milestones: readonly Milestone[] = [
   { when: 'Nov 2026', what: 'Started building Handshake NFC. EcoReport and the EV charging warehouse.', kind: 'built' },
   { when: 'Dec 2026', what: 'College Bus Tracker, MirrorSync, ForensiFace, the alumni portal and Critter Quest in 3D. Day 1 of the 365-day streak on the 12th.', kind: 'built' },
   { when: 'Jan 2027', what: 'Commit 45 starts.', kind: 'ahead' },
-  { when: '2028', what: 'B.E. in Computer Science and Engineering, expected.', kind: 'ahead' },
 ];
 
 export const alsoDoing: readonly string[] = [
