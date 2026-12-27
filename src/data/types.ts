@@ -1,0 +1,39 @@
+/** Days since 1 June 2025, and the commits I made that day. */
+export type DayCount = readonly [day: number, commits: number];
+
+export interface Project {
+  id: string;
+  name: string;
+  what: string;
+  tools: readonly string[];
+  commits: number;
+  days: readonly DayCount[];
+  /** Public repository. Private projects never carry one. */
+  code?: string;
+  live?: string;
+  status: 'public' | 'private' | 'client';
+}
+
+export type CommitMessage = readonly [day: number, projectId: string, text: string];
+
+export interface Link {
+  label: string;
+  href: string;
+}
+
+export interface Badge {
+  title: string;
+  date: string;
+}
+
+export interface BadgeGroup {
+  name: string;
+  badges: readonly Badge[];
+}
+
+export interface Milestone {
+  when: string;
+  what: string;
+  /** Learning runs beside the main line, plans are still ahead. */
+  kind: 'built' | 'learned' | 'ahead';
+}
