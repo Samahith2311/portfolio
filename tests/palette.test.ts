@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const read = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
@@ -29,5 +29,12 @@ test('the favicon and the browser bar use colours from the palette', () => {
     const used = read(file).match(/#[0-9a-f]{6}\b/gi) ?? [];
     assert.ok(used.length > 0, file);
     for (const hex of used) assert.ok(known.has(hex.toLowerCase()), `${file} uses ${hex}`);
+  }
+});
+
+test('the line colour is never used for text', () => {
+  for (const file of globSync('src/**/*.{ts,tsx,css}', { cwd: new URL('..', import.meta.url) })) {
+    const code = readFileSync(new URL(`../${file.replaceAll('\\', '/')}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(code, /text-line\b|[^-]color: var\(--line\)/, file);
   }
 });
