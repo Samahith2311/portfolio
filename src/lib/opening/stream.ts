@@ -99,7 +99,11 @@ const fragmentShader = /* glsl */ `
  */
 export function playStream({ over, tiles, quiet, ink, accent, opacity, onLanded, onEnd }: StreamOptions): () => void {
   const [width, height] = [over.clientWidth, over.clientHeight];
-  const renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+  /* Asked for by hand, because three.js logs an error when there is none. Software drawing would play in slow motion. */
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
+  if (!context) throw new Error('No graphics card');
+  const renderer = new WebGLRenderer({ canvas, context });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 760 ? 1.5 : 2));
   renderer.setSize(width, height);
   Object.assign(renderer.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
@@ -162,6 +166,7 @@ export function playStream({ over, tiles, quiet, ink, accent, opacity, onLanded,
 
   let frame = 0;
   let last = 0;
+  let began = 0;
   let landed = 0;
   let finished = false;
   const stop = () => {
@@ -179,9 +184,10 @@ export function playStream({ over, tiles, quiet, ink, accent, opacity, onLanded,
     /* A slow frame slows the film down a little, it never cuts it. */
     time.value += last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
+    began ||= now;
     while (landed < count && landings[landed] + LANDING * 0.8 <= time.value) landed++;
     onLanded(landed);
-    if (time.value >= END) return stop();
+    if (time.value >= END || now - began > 5000) return stop();
     renderer.render(scene, camera);
     frame = requestAnimationFrame(step);
   };
