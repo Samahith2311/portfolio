@@ -386,8 +386,8 @@ export class ThreadField {
       if (this.graph.start[id] > this.grown) continue;
       const { width, size } = this.setLabel(id);
       const x = this.px(id) - Math.max(7, this.slot * 0.3);
-      const y = this.top + this.graph.start[id] * (this.bottom - this.top) - 1;
-      if (x - width < margin - 6 || taken.some((other) => Math.abs(other - y) < size * 1.06)) continue;
+      const y = this.top + this.graph.start[id] * (this.bottom - this.top) - 3;
+      if (x - width < margin - 6 || taken.some((other) => Math.abs(other - y) < size * 1.3)) continue;
       if (x - width < intro.right + 16 && y - size < intro.bottom) continue;
       taken.push(y);
       ctx.fillText(projects[id].name, x, y);
