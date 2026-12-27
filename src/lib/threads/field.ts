@@ -282,6 +282,11 @@ export class ThreadField {
       this.paintThread(picked, 1.5);
     }
     this.paintName();
+    /* Below the name the Handshake thread carries on into the next section. */
+    const width = this.small ? 3 : 4;
+    const under = this.layout.name.baseline + 3;
+    ctx.fillStyle = this.palette.accent;
+    ctx.fillRect(this.px(HANDSHAKE) - width / 2, under, width, this.height - under);
     if (this.labels > 0.02) {
       if (this.dark) this.paintGraphLabels();
       else this.paintSortLabels();

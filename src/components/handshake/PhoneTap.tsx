@@ -128,9 +128,9 @@ export function PhoneTap() {
 function Thread() {
   return (
     <>
-      <div aria-hidden="true" className="absolute -top-9 left-(--slot) hidden h-[10.25rem] w-1 -translate-x-1/2 bg-accent md:block" />
-      <svg aria-hidden="true" viewBox="0 0 100 124" preserveAspectRatio="none" className="absolute -top-7 left-0 h-[7.75rem] w-full fill-none stroke-accent stroke-[3] md:hidden">
-        <path d="M31.944 0V30C31.944 70 50 54 50 94V124" vectorEffect="non-scaling-stroke" />
+      <div aria-hidden="true" className="absolute top-0 left-(--slot) hidden h-32 w-1 -translate-x-1/2 bg-accent md:block" />
+      <svg aria-hidden="true" viewBox="0 0 100 96" preserveAspectRatio="none" className="absolute top-0 left-0 h-24 w-full fill-none stroke-accent stroke-[3] md:hidden">
+        <path d="M31.944 0V6C31.944 46 50 30 50 70V96" vectorEffect="non-scaling-stroke" />
       </svg>
     </>
   );
