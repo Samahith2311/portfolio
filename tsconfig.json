@@ -3,7 +3,6 @@
     "target": "ES2022",
     "lib": ["dom", "dom.iterable", "esnext"],
     "strict": true,
-    "noUncheckedIndexedAccess": false,
     "noEmit": true,
     "module": "esnext",
     "moduleResolution": "bundler",
