@@ -1,0 +1,67 @@
+import { projects } from '../../data/projects.ts';
+import { activeDays, busiestDay, dayIndex } from '../history.ts';
+import type { Tile } from './field.ts';
+import { HANDSHAKE, THREADS } from './shapes.ts';
+
+const DAYS = activeDays.length;
+
+/** Where the threads hang, in canvas pixels: from under my name to the bottom of the drawing. */
+export interface Hanger {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+export interface Knot {
+  thread: number;
+  day: number;
+  x: number;
+  y: number;
+  /** Half the width and height of the mark. */
+  w: number;
+  h: number;
+}
+
+const rowHeight = ({ top, bottom }: Hanger) => (bottom - top) / DAYS;
+const across = ({ left, right }: Hanger, thread: number) => left + ((thread + 0.5) * (right - left)) / THREADS;
+/** Newest day at the top, one row per day I committed. */
+const down = (hanger: Hanger, day: number) => hanger.top + (DAYS - dayIndex(day) - 0.5) * rowHeight(hanger);
+
+/** One mark for each day I worked on each project, wider for more commits. */
+export function knots(hanger: Hanger): Knot[] {
+  const slot = (hanger.right - hanger.left) / THREADS;
+  return projects.flatMap(({ days }, thread) => days.map(([day, n]) => {
+    const w = Math.max(1.9, Math.sqrt(n / busiestDay) * slot * 0.5);
+    return { thread, day, x: across(hanger, thread), y: down(hanger, day), w, h: Math.max(1.9, rowHeight(hanger) * 0.42) };
+  }));
+}
+
+/** The slice of its day's mark that one commit stands for. */
+export function hangingTile(knot: Knot, at: number, of: number): Tile {
+  const top = knot.y - knot.h + (at / of) * knot.h * 2;
+  const middle = Math.abs(((at + 0.5) / of) * 2 - 1);
+  return { x: knot.x, top, bottom: top + Math.max(1.2, (knot.h * 2) / of), width: Math.max(1.2, knot.w * 2 * Math.sqrt(1 - middle * middle)) };
+}
+
+/** Threads up to a day in my history. Each one hangs from my name down to its first commit. */
+export function drawHanging(ctx: CanvasRenderingContext2D, hanger: Hanger, marks: readonly Knot[], until: number, colours: { ink: string; accent: string }) {
+  const reached = until >= activeDays[DAYS - 1] ? hanger.top : down(hanger, until);
+  const paint = (mine: (thread: number) => boolean) => {
+    projects.forEach(({ days }, thread) => {
+      if (!mine(thread) || days[0][0] > until) return;
+      ctx.fillRect(across(hanger, thread) - 0.7, reached, 1.4, down(hanger, days[0][0]) - reached);
+    });
+    ctx.beginPath();
+    for (const { thread, day, x, y, w, h } of marks) {
+      if (!mine(thread) || day > until) continue;
+      ctx.moveTo(x + w, y);
+      ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  };
+  ctx.fillStyle = colours.ink;
+  paint((thread) => thread !== HANDSHAKE);
+  ctx.fillStyle = colours.accent;
+  paint((thread) => thread === HANDSHAKE);
+}
