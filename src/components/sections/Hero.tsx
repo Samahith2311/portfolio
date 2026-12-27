@@ -185,8 +185,8 @@ function Photo({ letters, onTurn }: { letters: boolean; onTurn: (letters: boolea
 
   return (
     <button type="button" aria-pressed={letters} onPointerDown={load} onClick={onClick} className="arrives relative z-[2] mt-[-2.4cqw] min-h-0 flex-1 touch-manipulation -outline-offset-4! lg:absolute lg:right-[11%] lg:bottom-0 lg:mt-0 lg:aspect-[800/939] lg:h-[min(100%-1.5rem-var(--name)*0.42,66cqw)]">
-      <Image ref={photo} src={me} alt={`${profile.name}, facing the camera`} preload sizes="(width >= 64rem) 45vw, 100vw" className={`cutout absolute inset-0 size-full object-cover object-top ${covered ? 'opacity-0' : ''}`} />
-      <canvas ref={canvas} aria-hidden="true" className={`absolute inset-0 size-full font-mono ${covered ? '' : 'opacity-0'}`} />
+      <Image ref={photo} src={me} alt={`${profile.name}, facing the camera`} preload sizes="(width >= 64rem) 45vw, 100vw" className={`cutout sleeves absolute inset-0 size-full object-cover object-top ${covered ? 'opacity-0' : ''}`} />
+      <canvas ref={canvas} aria-hidden="true" className={`sleeves absolute inset-0 size-full font-mono ${covered ? '' : 'opacity-0'}`} />
       <span className="sr-only">. Draw me in characters from my own code</span>
     </button>
   );

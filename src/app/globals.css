@@ -234,6 +234,13 @@
   filter: drop-shadow(2.5px 0 0 var(--paper)) drop-shadow(-2.5px 0 0 var(--paper)) drop-shadow(0 -2.5px 0 var(--paper));
 }
 
+/* On wide screens the photo no longer reaches the sides of the page, so its two straight edges fade out. Only the sleeves are touched. */
+@utility sleeves {
+  @media (width >= 64rem) {
+    mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  }
+}
+
 /* Until the page has started, sections off screen are not laid out. */
 :root[data-starting] :is(main > section:not([aria-label]), footer) {
   content-visibility: auto;
