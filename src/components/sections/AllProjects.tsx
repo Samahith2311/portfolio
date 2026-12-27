@@ -74,7 +74,7 @@ export function AllProjects() {
               <div className="grid grid-cols-[minmax(0,1fr)_10.5rem] items-center gap-x-4 md:min-h-11 md:grid-cols-[13rem_minmax(0,1.1fr)_minmax(0,1fr)_3rem_10.5rem] md:gap-x-6">
                 <h3 className={project.id === 'handshake' ? 'text-accent' : ''}>{project.name}</h3>
                 <p className="text-soft max-md:order-1 max-md:col-span-2">{project.what}</p>
-                <ProjectThread days={project.days} className={`max-md:order-2 ${project.id === 'handshake' ? 'text-accent' : ''}`} />
+                <ProjectThread days={project.days} accent={project.id === 'handshake'} className="max-md:order-2" />
                 <p className="text-right">
                   {formatNumber(project.commits)}<span className="sr-only"> commits</span>
                 </p>

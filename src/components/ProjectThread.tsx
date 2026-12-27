@@ -13,12 +13,12 @@ function mark([day, commits]: DayCount) {
 }
 
 /** A project's own thread, laid on its side: it starts on the first commit and swells on working days. */
-export function ProjectThread({ days, className = '' }: { days: readonly DayCount[]; className?: string }) {
+export function ProjectThread({ days, accent = false, className = '' }: { days: readonly DayCount[]; accent?: boolean; className?: string }) {
   const width = activeDays.length * STEP;
   const start = (dayIndex(days[0][0]) + 0.5) * STEP;
   return (
-    <svg viewBox={`0 0 ${width} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true" className={`block h-7 w-full overflow-visible fill-current ${className}`}>
-      <rect x="0" y={MID - 0.5} width={width} height="1" className="fill-line" />
+    <svg viewBox={`0 0 ${width} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true" className={`block h-7 w-full overflow-visible ${accent ? 'fill-accent' : 'fill-line'} ${className}`}>
+      <rect x="0" y={MID - 0.5} width={width} height="1" className="fill-line opacity-40" />
       <rect x={start} y={MID - 0.9} width={width - start} height="1.8" />
       <path d={days.map(mark).join('')} />
     </svg>

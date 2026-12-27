@@ -33,8 +33,8 @@ function Days({ perRow, className }: { perRow: number; className: string }) {
   const height = Math.ceil(streak.length / perRow) * 11 - 3;
   return (
     <svg aria-hidden="true" viewBox={`0 0 ${perRow} ${height}`} preserveAspectRatio="none" className={`mt-8 w-full ${className}`}>
-      <path d={lines(streak.day, streak.length, perRow)} vectorEffect="non-scaling-stroke" className="stroke-line" />
-      <path d={lines(0, streak.day, perRow)} vectorEffect="non-scaling-stroke" className="stroke-ink stroke-[2.5]" />
+      <path d={lines(streak.day, streak.length, perRow)} vectorEffect="non-scaling-stroke" className="stroke-line opacity-40" />
+      <path d={lines(0, streak.day, perRow)} vectorEffect="non-scaling-stroke" className="stroke-line stroke-[2.5]" />
     </svg>
   );
 }

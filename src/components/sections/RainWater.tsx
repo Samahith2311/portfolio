@@ -77,7 +77,7 @@ export function RainWater() {
             ref={plot}
             role="group"
             aria-label="Bar heights. Left and right move between bars, up and down change one."
-            className="mt-8 grid h-72 touch-none cursor-row-resize grid-cols-12 border-b-2 border-ink bg-[linear-gradient(var(--grid)_1px,transparent_1px)] bg-[size:100%_20%] select-none md:h-96"
+            className="mt-8 grid h-72 touch-none cursor-row-resize grid-cols-12 border-b-2 border-line bg-[linear-gradient(color-mix(in_srgb,var(--line)_30%,transparent)_1px,transparent_1px)] bg-[size:100%_20%] select-none md:h-96"
             onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); drawAt(event); }}
             onPointerMove={(event) => { if (event.buttons) drawAt(event); }}
           >
@@ -96,8 +96,8 @@ export function RainWater() {
                   onKeyDown={(event) => onKeyDown(event, i)}
                   className="relative mx-px h-full md:mx-1"
                 >
-                  <span className="absolute inset-x-0 bottom-0 border-t-2 border-ink bg-ink/20 transition-[height] duration-300 ease-out" style={{ height: now.held[i] ? percent(height + now.held[i]) : 0, borderTopWidth: now.held[i] ? 2 : 0 }} />
-                  <span className={`absolute inset-x-0 bottom-0 ${pointed ? 'bg-ink' : 'bg-soft'}`} style={{ height: percent(height) }} />
+                  <span className="absolute inset-x-0 bottom-0 border-t-2 border-line bg-line/35 transition-[height] duration-300 ease-out" style={{ height: now.held[i] ? percent(height + now.held[i]) : 0, borderTopWidth: now.held[i] ? 2 : 0 }} />
+                  <span className={`absolute inset-x-0 bottom-0 ${pointed ? 'bg-ink' : 'bg-line'}`} style={{ height: percent(height) }} />
                 </div>
               );
             })}

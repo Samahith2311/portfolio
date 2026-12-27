@@ -70,7 +70,7 @@ export function Hero() {
     const palette = () => {
       const css = getComputedStyle(document.documentElement);
       const read = (name: string) => css.getPropertyValue(name).trim();
-      return { grid: read('--grid'), ink: read('--ink'), accent: read('--accent') };
+      return { line: read('--line'), ink: read('--ink'), accent: read('--accent') };
     };
 
     /* The opening is only fetched for a visit that gets the opening. If it is slow to arrive, the hero starts without it. */
@@ -85,13 +85,13 @@ export function Hero() {
       };
       if (!loaded || document.hidden || scrollY >= 40) return end();
       const { intro: text } = measure();
-      const { ink, accent } = palette();
+      const { line, accent } = palette();
       try {
         const stop = loaded.playStream({
           over: surface,
           tiles: drawing.tiles(),
           quiet: [20, 24, text.right, text.bottom],
-          ink,
+          line,
           accent,
           opacity: drawing.threadOpacity,
           onLanded(landed) {

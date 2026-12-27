@@ -12,6 +12,7 @@ const lanes = [...projects].reverse().filter((p) => messages.some(([, id]) => id
 const laneOf = new Map(lanes.map(({ id }, i) => [id, i]));
 
 export interface LensStyle {
+  line: string;
   ink: string;
   soft: string;
   font: (weight: number, size: number) => string;
@@ -127,7 +128,7 @@ export class CommitLens {
 
     lanes.forEach(({ id, first, last }, i) => {
       const from = first ? y[first - 1] : 0;
-      ctx.strokeStyle = id === active ? style.ink : style.soft;
+      ctx.strokeStyle = style.line;
       ctx.lineWidth = id === active ? 2.5 : 1.25;
       ctx.globalAlpha = id === active ? 1 : 0.7;
       ctx.beginPath();
@@ -147,7 +148,7 @@ export class CommitLens {
       const at = x(laneOf.get(id)!);
       const on = i === near;
       ctx.globalAlpha = 1;
-      ctx.fillStyle = id === active ? style.ink : style.soft;
+      ctx.fillStyle = style.line;
       ctx.beginPath();
       ctx.arc(at, y[i], Math.min(small ? 3.6 : 6, 1.3 + size[i] * 0.09), 0, 7);
       ctx.fill();

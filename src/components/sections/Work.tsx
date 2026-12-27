@@ -16,7 +16,7 @@ const pictures: Readonly<Record<string, ReactNode>> = {
   zerotrust: <Shot image={zeroTrust} alt="Attack graph linking identities, sessions, policies and sensitive resources" className="object-left" />,
   mirror: <div className="h-full px-4 pt-4"><PacketLab /></div>,
   bus: (
-    <div className="grid h-full grid-cols-2 grid-rows-[minmax(0,1fr)] gap-0.5 bg-ink">
+    <div className="grid h-full grid-cols-2 grid-rows-[minmax(0,1fr)] gap-0.5 bg-line">
       <Shot image={busMap} alt="Student view, with made-up data: the bus on a map, seven minutes from the stop" className="object-bottom" half />
       <Shot image={busAdmin} alt="Admin view, with made-up data: editing the stops of a bus route on a map" className="object-[50%_60%]" half />
     </div>
@@ -36,7 +36,7 @@ export function Work() {
           const { name, days, code } = projects.find((project) => project.id === id)!;
           return (
             <li key={id} className="card grid grid-rows-[minmax(0,1fr)_auto] overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] lg:grid-rows-[minmax(0,1fr)]" style={{ '--i': i } as React.CSSProperties}>
-              <div className="min-h-0 lg:order-last lg:border-l-2 lg:border-ink max-lg:border-b-2 max-lg:border-ink">{pictures[id]}</div>
+              <div className="min-h-0 lg:order-last lg:border-l-2 lg:border-line max-lg:border-b-2 max-lg:border-line">{pictures[id]}</div>
               <div className="flex flex-col px-4 pt-3 pb-1 lg:order-first lg:p-8">
                 <h3 className="text-xl lg:text-2xl">{name}</h3>
                 <p className="mt-1 lg:mt-3 lg:text-lg">{line}</p>

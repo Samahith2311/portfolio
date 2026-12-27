@@ -16,7 +16,7 @@ const MARGIN = 12;
 const today = activeDays[activeDays.length - 1];
 const colours = () => {
   const css = getComputedStyle(document.documentElement);
-  return { ink: css.getPropertyValue('--ink').trim(), paper: css.getPropertyValue('--paper').trim(), accent: css.getPropertyValue('--accent').trim() };
+  return { line: css.getPropertyValue('--line').trim(), ink: css.getPropertyValue('--ink').trim(), paper: css.getPropertyValue('--paper').trim(), accent: css.getPropertyValue('--accent').trim() };
 };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)');
 

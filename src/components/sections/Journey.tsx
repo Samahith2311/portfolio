@@ -29,13 +29,13 @@ export function Journey() {
 function Rail({ kind, last }: { kind: 'built' | 'learned' | 'ahead'; last: boolean }) {
   return (
     <div aria-hidden="true" className="absolute inset-y-0 left-0 w-14">
-      <span className={`absolute left-[7px] w-0.5 ${kind === 'ahead' ? 'bg-line' : 'bg-ink'} ${last ? 'top-0 h-3' : 'inset-y-0'}`} />
+      <span className={`absolute left-[7px] w-0.5 ${kind === 'ahead' ? 'bg-line/40' : 'bg-line'} ${last ? 'top-0 h-3' : 'inset-y-0'}`} />
       {kind === 'learned' ? (
-        <svg viewBox="0 0 56 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible fill-none stroke-soft stroke-2">
+        <svg viewBox="0 0 56 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible fill-none stroke-line stroke-2">
           <path d="M8 -10C8 6 28 -4 28 12V76C28 92 8 84 8 100" vectorEffect="non-scaling-stroke" />
         </svg>
       ) : null}
-      <span className={`absolute top-[7px] size-3 rounded-full border-2 ${kind === 'learned' ? 'left-[22px] border-soft bg-soft' : kind === 'ahead' ? 'left-0.5 border-soft bg-paper' : 'left-0.5 border-ink bg-ink'}`} />
+      <span className={`absolute top-[7px] size-3 rounded-full border-2 ${kind === 'learned' ? 'left-[22px] border-line bg-line' : kind === 'ahead' ? 'left-0.5 border-line bg-paper' : 'left-0.5 border-line bg-line'}`} />
     </div>
   );
 }

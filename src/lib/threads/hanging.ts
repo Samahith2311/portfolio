@@ -45,7 +45,7 @@ export function hangingTile(knot: Knot, at: number, of: number): Tile {
 }
 
 /** Threads up to a day in my history. Each one hangs from my name down to its first commit. */
-export function drawHanging(ctx: CanvasRenderingContext2D, hanger: Hanger, marks: readonly Knot[], until: number, colours: { ink: string; accent: string }) {
+export function drawHanging(ctx: CanvasRenderingContext2D, hanger: Hanger, marks: readonly Knot[], until: number, colours: { line: string; accent: string }) {
   const reached = until >= activeDays[DAYS - 1] ? hanger.top : down(hanger, until);
   const paint = (mine: (thread: number) => boolean) => {
     projects.forEach(({ days }, thread) => {
@@ -60,7 +60,7 @@ export function drawHanging(ctx: CanvasRenderingContext2D, hanger: Hanger, marks
     }
     ctx.fill();
   };
-  ctx.fillStyle = colours.ink;
+  ctx.fillStyle = colours.line;
   paint((thread) => thread !== HANDSHAKE);
   ctx.fillStyle = colours.accent;
   paint((thread) => thread === HANDSHAKE);

@@ -36,6 +36,7 @@ export function CommitLog() {
       const fit = () => {
         const css = getComputedStyle(document.documentElement);
         drawing.resize({
+          line: css.getPropertyValue('--line').trim(),
           ink: css.getPropertyValue('--ink').trim(),
           soft: css.getPropertyValue('--soft').trim(),
           font: (weight, size) => `${weight} ${size}px ${family}`,

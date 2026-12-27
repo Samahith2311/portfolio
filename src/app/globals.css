@@ -5,7 +5,6 @@
 /* Gruvbox. Every colour on the site comes from here, one accent per theme. */
 :root {
   --paper: #fbf1c7;
-  --grid: #ebdbb2;
   --line: #d5c4a1;
   --ink: #3c3836;
   --soft: #665c54;
@@ -15,7 +14,6 @@
 
 :root[data-theme='dark'] {
   --paper: #282828;
-  --grid: #3c3836;
   --line: #504945;
   --ink: #ebdbb2;
   --soft: #a89984;
@@ -26,7 +24,6 @@
 @theme inline {
   --color-*: initial;
   --color-paper: var(--paper);
-  --color-grid: var(--grid);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-soft: var(--soft);
@@ -186,7 +183,7 @@
   --bar: calc(3.5rem + env(safe-area-inset-bottom));
   --top: 0.5rem;
   --step: 0.375rem;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--line);
   background: var(--paper);
   transition: background-color 0.7s ease, border-color 0.7s ease;
   height: calc(100svh - var(--bar) - var(--top) - var(--cards) * var(--step));

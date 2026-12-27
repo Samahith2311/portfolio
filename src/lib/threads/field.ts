@@ -38,7 +38,7 @@ export interface FieldEvents {
 }
 
 interface Palette {
-  grid: string;
+  line: string;
   ink: string;
   accent: string;
 }
@@ -59,7 +59,7 @@ export class ThreadField {
   private graph: CommitGraph = commitGraph(38, 2, 6);
   private run: SortRun = { states: [[]], comparisons: 0, moves: 0 };
   private layout!: FieldLayout;
-  private palette: Palette = { grid: '', ink: '', accent: '' };
+  private palette: Palette = { line: '', ink: '', accent: '' };
   private name = document.createElement('canvas');
   /** A bitmap of the name once it is ready. Drawing from the canvas itself copies it every time. */
   private nameImage: CanvasImageSource = this.name;
@@ -356,7 +356,7 @@ export class ThreadField {
     if (!this.dark) this.paintGrid();
     if (this.dark || this.phase !== 'opening') this.paintThreads();
     if (picked !== null && picked !== HANDSHAKE) {
-      ctx.fillStyle = this.palette.ink;
+      ctx.fillStyle = this.palette.line;
       this.paintThread(picked, 1.5);
     }
     this.paintName();
@@ -375,7 +375,7 @@ export class ThreadField {
 
   private paintThreads() {
     const { ctx, picked } = this;
-    ctx.fillStyle = this.palette.ink;
+    ctx.fillStyle = this.palette.line;
     for (let id = 0; id < THREADS; id++) {
       if (id === HANDSHAKE || id === picked) continue;
       ctx.globalAlpha = this.threadOpacity * (1 - this.dim * 0.75);
@@ -392,9 +392,11 @@ export class ThreadField {
     const { ctx, slot } = this;
     const { margin, name } = this.layout;
     const square = this.small ? slot * 2 : slot;
-    ctx.fillStyle = this.palette.grid;
+    ctx.fillStyle = this.palette.line;
+    ctx.globalAlpha = 0.3;
     for (let x = margin; x <= this.width - margin + 1; x += square) ctx.fillRect(Math.round(x), 0, 1, this.height);
     for (let y = name.baseline; y > 0; y -= square) ctx.fillRect(margin, Math.round(y), this.width - margin * 2, 1);
+    ctx.globalAlpha = 1;
   }
 
   /** Both edges are offset along the line's normal, so a thread keeps its weight when it runs sideways. */
