@@ -1,4 +1,3 @@
-import { countCommits, monthCommits } from '../lib/history.ts';
 import type { Milestone } from './types';
 
 export const milestones: readonly Milestone[] = [
@@ -8,7 +7,7 @@ export const milestones: readonly Milestone[] = [
   { when: 'October 2026', title: '2nd place at HACKMITTEN 3.0', more: 'On 28 and 29 October, with the Zero Trust Engine. SENTINEL-X began the same month.', kind: 'built' },
   { when: 'October and November 2026', title: 'Google DeepMind’s language model series', more: 'Eight badges, ending with a capstone. Then two on data in Google Cloud.', kind: 'learned' },
   { when: 'November 2026', title: 'Started Handshake NFC', more: 'EcoReport and the EV charging warehouse began the same month.', kind: 'built' },
-  { when: 'December 2026', title: 'My busiest month', more: `${countCommits(monthCommits('Dec 2026'))}, on the College Bus Tracker, MirrorSync, ForensiFace, Critter Quest and more. My 365-day streak began on the 12th.`, kind: 'built' },
+  { when: 'December 2026', title: 'A bus tracker, a screen mirror and a game', more: 'College Bus Tracker, MirrorSync and Critter Quest. ForensiFace and the alumni portal too. My 365-day streak began on the 12th.', kind: 'built' },
   { when: 'January 2027', title: 'Commit 45 starts', more: 'Take U Forward’s challenge begins on the 1st. I am aiming to finish in the top 500.', kind: 'ahead' },
 ];
 

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { milestones } from '../src/data/journey.ts';
-import { activeDays, formatDay, monthCommits } from '../src/lib/history.ts';
+import { projects } from '../src/data/projects.ts';
+import { formatDay } from '../src/lib/history.ts';
 
-test('December 2026 is the month with the most commits', () => {
-  const months = new Set(activeDays.map((day) => formatDay(day).split(' ').slice(1).join(' ')));
-  const best = [...months].sort((a, b) => monthCommits(b) - monthCommits(a))[0];
-  assert.equal(best, 'Dec 2026');
-  assert.equal([...months].reduce((sum, month) => sum + monthCommits(month), 0), 3166);
+test('what December names was started or worked on that month', () => {
+  for (const name of ['College Bus Tracker', 'MirrorSync', 'Critter Quest', 'ForensiFace', 'Alumni portal']) {
+    assert.match(formatDay(projects.find((project) => project.name === name)!.days[0][0]), /Dec 2026$/, name);
+  }
 });
 
 test('no journey point is a wall of text', () => {

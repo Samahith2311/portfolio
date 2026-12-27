@@ -19,10 +19,6 @@ export function formatDay(day: number): string {
   return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
-/** Commits in one month, written the way `formatDay` does: "Dec 2026". */
-export const monthCommits = (month: string): number =>
-  projects.reduce((sum, { days }) => sum + days.reduce((n, [day, commits]) => (formatDay(day).endsWith(month) ? n + commits : n), 0), 0);
-
 /** "28 to 29 Oct 2026", leaving out whatever both ends share. */
 export function formatSpan(first: number, last: number): string {
   if (first === last) return formatDay(first);
