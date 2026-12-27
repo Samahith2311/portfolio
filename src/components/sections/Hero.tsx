@@ -159,7 +159,7 @@ export function Hero() {
             <p className="mt-2 max-w-[44ch] text-soft">
               <span className="dark:hidden">
                 Each line is one of my 36 projects, being sorted by its first commit. <Invite />
-                <span ref={progress} className="hidden whitespace-nowrap md:block" />
+                <span ref={progress} className="hidden h-[1.625rem] whitespace-nowrap [contain:strict] md:block" />
               </span>
               <span className="hidden dark:inline">
                 {formatNumber(totalCommits)} commits. Each line is one of my 36 projects, each row one of the {activeDays.length} days I committed, and the marks grow with the day’s work. <Invite />
