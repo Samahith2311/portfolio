@@ -6,7 +6,7 @@ const publicProfile = elsewhere.find(({ label }) => label === 'Google Skills')!;
 
 export function Badges() {
   return (
-    <section aria-labelledby="badges-title" className="page pt-24 md:pt-40">
+    <section aria-labelledby="badges-title" className="page later pt-24 [--tall:1290px] [--wide:900px] md:pt-40">
       <div className="grid gap-x-6 gap-y-10 md:grid-cols-12">
         <div className="md:col-span-4">
           <h2 id="badges-title" className="text-2xl">{badgeCount} Google Skills badges</h2>

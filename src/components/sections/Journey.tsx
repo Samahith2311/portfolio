@@ -3,7 +3,7 @@ import { alsoDoing, milestones } from '@/data/journey';
 /** A small branch history: what I built on the main line, what I learned beside it, what is ahead in outline. */
 export function Journey() {
   return (
-    <section id="journey" aria-labelledby="journey-title" className="page pt-24 md:pt-40">
+    <section id="journey" aria-labelledby="journey-title" className="page later pt-24 [--tall:1590px] [--wide:890px] md:pt-40">
       <h2 id="journey-title" className="text-2xl">The road so far</h2>
       <div className="mt-10 grid gap-x-6 gap-y-16 md:grid-cols-12">
         <ol className="md:col-span-7">

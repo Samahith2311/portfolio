@@ -44,7 +44,7 @@ export function AllProjects() {
   }, [shown]);
 
   return (
-    <section id="all" aria-labelledby="all-title" className="page pt-24 md:pt-40">
+    <section id="all" aria-labelledby="all-title" className="page later pt-24 [--tall:5400px] [--wide:2650px] md:pt-40">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 pb-6">
         <h2 id="all-title" className="text-2xl">All 36 projects</h2>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">

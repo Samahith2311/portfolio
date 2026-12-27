@@ -67,7 +67,7 @@ export function CommitLog() {
   const readAt = (clientY: number) => lens.current?.moveToY(clientY - canvas.current!.getBoundingClientRect().top);
   const where = `${names.get(id)}, ${formatDay(day)}`;
   return (
-    <section aria-labelledby="log-title" className="page pt-24 md:pt-40">
+    <section aria-labelledby="log-title" className="page later pt-24 [--tall:900px] [--wide:1010px] md:pt-40">
       <div className="grid gap-x-16 gap-y-2 pb-8 md:grid-cols-[minmax(0,1fr)_23rem] md:items-end">
         <div>
           <h2 id="log-title" className="text-lg">What I wrote when I committed</h2>
