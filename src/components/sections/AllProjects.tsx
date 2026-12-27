@@ -71,7 +71,7 @@ export function AllProjects() {
           const open = preview === project.id;
           return (
             <li key={project.id} id={`project-${project.id}`} className="border-b border-line bg-paper py-3 transition-colors duration-700 lg:py-2">
-              <div className="grid grid-cols-[minmax(0,1fr)_10.5rem] items-center gap-x-4 lg:min-h-11 lg:grid-cols-[13rem_minmax(0,1.1fr)_minmax(0,1fr)_3rem_10.5rem] lg:gap-x-6">
+              <div className="grid grid-cols-[minmax(0,1fr)_10.5rem] items-center gap-x-4 lg:min-h-11 lg:grid-cols-[10.5rem_minmax(0,2fr)_minmax(0,1fr)_2.5rem_10.5rem] xl:grid-cols-[13rem_minmax(0,1.1fr)_minmax(0,1fr)_3rem_10.5rem] lg:gap-x-6">
                 <h3 className={project.id === 'handshake' ? 'text-accent' : ''}>{project.name}</h3>
                 <p className="text-soft max-lg:order-1 max-lg:col-span-2">{project.what}</p>
                 <ProjectThread days={project.days} accent={project.id === 'handshake'} className="max-lg:order-2" />
