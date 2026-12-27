@@ -81,19 +81,19 @@ export function PhoneTap() {
     <div className="relative max-md:h-[44rem] md:absolute md:inset-0">
       <Thread />
       <div ref={phone} className="absolute top-24 left-1/2 h-[30rem] w-[15.5rem] -translate-x-1/2 rounded-[2.25rem] border-2 border-ink bg-paper p-2 md:top-32 md:left-(--slot) md:h-[33rem] md:w-[17rem]">
-        <div className="relative h-full overflow-hidden rounded-[1.625rem] bg-ink text-paper">
+        <div className="relative h-full overflow-hidden rounded-[1.625rem] bg-ink text-paper dark:bg-grid dark:text-ink">
           <div className={`absolute inset-0 flex flex-col items-center px-6 pt-28 text-center transition-opacity duration-300 ${open ? 'opacity-0' : ''}`} aria-hidden={open}>
             <p className="min-h-16 text-3xl font-semibold">{clock}</p>
             <p className="mt-1 min-h-5 text-sm">{today}</p>
             <p className="mt-10 max-w-[18ch] text-sm">Bring the card to the top of the phone</p>
           </div>
-          <div className={`absolute inset-0 flex flex-col px-5 pt-10 transition-[opacity,translate] duration-500 ease-out ${open ? '' : 'pointer-events-none translate-y-8 opacity-0'}`} inert={!open}>
+          <div className={`absolute inset-0 flex flex-col bg-paper px-5 pt-10 text-ink dark:bg-ink dark:text-paper transition-[opacity,translate] duration-500 ease-out ${open ? '' : 'pointer-events-none translate-y-8 opacity-0'}`} inert={!open}>
             <p className="text-xl font-semibold">{profile.name}</p>
             <p className="text-sm">Founder, Handshake NFC</p>
-            <ul className="mt-6 border-t border-paper/25">
+            <ul className="mt-6 border-t border-current/25">
               {[...elsewhere, { label: 'Email me', href: `mailto:${profile.email}` }].map(({ label, href }) => (
-                <li key={href} className="border-b border-paper/25">
-                  <a href={href} target="_blank" rel="noopener" className="flex min-h-12 items-center underline-offset-4 outline-paper! -outline-offset-2! hover:underline">{label}</a>
+                <li key={href} className="border-b border-current/25">
+                  <a href={href} target="_blank" rel="noopener" className="flex min-h-12 items-center underline-offset-4 outline-current! -outline-offset-2! hover:underline">{label}</a>
                 </li>
               ))}
             </ul>
