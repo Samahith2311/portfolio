@@ -143,7 +143,7 @@ export function Hero() {
   return (
     <section ref={hero} className="@container relative h-[calc(100svh-3.5rem)] max-h-[1040px] min-h-[700px] overflow-hidden" aria-label="Introduction">
       <div className="page pointer-events-none relative z-[1] pt-6 md:pt-8">
-        <div ref={intro} className="grid gap-x-16 gap-y-4 md:grid-cols-[minmax(0,1fr)_23rem] md:items-end dark:md:w-[35rem] dark:md:grid-cols-1">
+        <div ref={intro} className="grid gap-x-16 gap-y-4 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-end dark:md:w-[35rem] dark:lg:grid-cols-1">
           <p className="max-w-[26em] text-lg font-medium md:text-xl [&_a]:pointer-events-auto">
             I build software end to end. I founded <a href="#handshake" className="link">Handshake NFC</a>, and I study Computer Science at {profile.college}, class of {profile.classOf}.
           </p>
@@ -154,7 +154,7 @@ export function Hero() {
                   {names[name]}
                 </button>
               ))}
-              <button type="button" className="control ml-auto max-md:ml-0" onClick={() => sort(algorithm)}>Shuffle</button>
+              <button type="button" className="control lg:ml-auto" onClick={() => sort(algorithm)}>Shuffle</button>
             </div>
             <p className="mt-2 max-w-[44ch] text-soft">
               <span className="dark:hidden">
