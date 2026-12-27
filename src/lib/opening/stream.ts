@@ -1,6 +1,6 @@
 import { HANDSHAKE, THREADS } from '../threads/shapes.ts';
 import { commits } from '../threads/commits.ts';
-import type { Tile } from '../threads/field.ts';
+import type { Tile } from '../threads/hanging.ts';
 
 export { commits };
 

@@ -1,6 +1,6 @@
 # samahith's portfolio
 
-A Next.js site, exported as static files. The hero draws my 36 projects as threads: in the light theme they are being sorted, in the dark theme they are my commit graph.
+A Next.js site, exported as static files. The hero hangs my 36 projects from my name as threads, with one mark for each day I committed.
 
 ## Run it
 
@@ -24,7 +24,7 @@ npm run build
 
 - `src/data` holds the content: projects, commit messages, badges, journey, streak.
 - `src/components/sections` has one component per section.
-- `src/lib/threads` records the sorts and draws the hero.
+- `src/lib/threads` works out the threads and draws them.
 - `src/assets/projects` has the screenshots.
 
 ## Change the content

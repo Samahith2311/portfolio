@@ -7,7 +7,6 @@ import { Contact } from '@/components/sections/Contact';
 import { Handshake } from '@/components/sections/Handshake';
 import { Hero } from '@/components/sections/Hero';
 import { Journey } from '@/components/sections/Journey';
-import { PhoneHero } from '@/components/sections/PhoneHero';
 import { RainWater } from '@/components/sections/RainWater';
 import { Skills } from '@/components/sections/Skills';
 import { Streak } from '@/components/sections/Streak';
@@ -21,7 +20,6 @@ export default function Home() {
       </a>
       <Header />
       <main>
-        <PhoneHero />
         <Hero />
         <Handshake />
         <Work />
