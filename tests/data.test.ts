@@ -4,7 +4,7 @@ import { badgeCount } from '../src/data/badges.ts';
 import { messages } from '../src/data/messages.ts';
 import { projects } from '../src/data/projects.ts';
 import { work } from '../src/data/work.ts';
-import { activeDays, formatDay, formatSpan, totalCommits } from '../src/lib/history.ts';
+import { activeDays, formatSpan, totalCommits } from '../src/lib/history.ts';
 
 const byId = new Map(projects.map((p) => [p.id, p]));
 
@@ -39,8 +39,8 @@ test('every work card has one short line and one number', () => {
   }
 });
 
-test('all commits of The Orrery are on the day its card names', () => {
-  assert.deepEqual(byId.get('orrery')?.days.map(([day]) => formatDay(day)), ['27 Dec 2026']);
+test('a card that counts commits shows the exact count', () => {
+  for (const { id, number, counts } of work) if (counts === 'commits') assert.equal(number, String(byId.get(id)?.commits), id);
 });
 
 test('there are 13 badges', () => assert.equal(badgeCount, 13));

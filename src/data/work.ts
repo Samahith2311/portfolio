@@ -1,7 +1,7 @@
 import { projects } from './projects.ts';
 import type { WorkCard } from './types';
 
-const orrery = projects.find(({ id }) => id === 'orrery')!;
+const commits = (id: string) => ({ number: String(projects.find((project) => project.id === id)!.commits), counts: 'commits' });
 
 /** The seven builds I show first. Each has one line and one number, and both come from my own records. */
 export const work: readonly WorkCard[] = [
@@ -26,8 +26,7 @@ export const work: readonly WorkCard[] = [
   {
     id: 'orrery',
     line: 'A mechanical solar system you turn by scrolling, with every model made in code.',
-    number: String(orrery.commits),
-    counts: 'commits, all on 27 December 2026',
+    ...commits('orrery'),
   },
   {
     id: 'sentinel',
