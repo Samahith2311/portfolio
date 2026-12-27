@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three directions</title>
+<style>
+@font-face { font-family: 'Mona Sans'; src: url(fonts/mona-sans.woff2) format('woff2'); font-weight: 200 900; font-stretch: 75% 125%; }
+:root { color-scheme: light dark; }
+body { margin: 0; padding: 48px 24px 96px; font: 17px/1.5 'Mona Sans', sans-serif; background: light-dark(#fff, #1c1c1c); color: light-dark(#1c1c1c, #f2f2f2); }
+main { max-width: 680px; margin: 0 auto; }
+h1 { font-size: 28px; font-weight: 600; margin: 0 0 8px; }
+h2 { font-size: 21px; font-weight: 600; margin: 48px 0 8px; }
+p { margin: 0 0 12px; }
+a { color: inherit; text-underline-offset: 4px; margin-right: 20px; display: inline-block; padding: 8px 0; }
+a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Three directions</h1>
+<p>Each opens as a working hero. The button at the top right switches theme.</p>
+
+<h2>1. Threads</h2>
+<p>Thirty-six lines, one per project. In light a sort weaves them into order; in dark the same lines become the commit graph. Each one holds up a strip of the name.</p>
+<a href="1-threads.html?theme=light">Open in light</a><a href="1-threads.html?theme=dark">Open in dark</a>
+
+<h2>2. Characters</h2>
+<p>Everything is printed text. In light the name is made of 3,166 characters of the sort's own source, one per commit. In dark the same characters stack up by day.</p>
+<a href="2-characters.html?theme=light">Open in light</a><a href="2-characters.html?theme=dark">Open in dark</a>
+
+<h2>3. Listing</h2>
+<p>A typeset book page. In light each swap prints a larger line until the name is right. In dark the commit messages are read through a lens.</p>
+<a href="3-listing.html?theme=light">Open in light</a><a href="3-listing.html?theme=dark">Open in dark</a>
+</main>
+</body>
+</html>
