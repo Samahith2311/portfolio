@@ -90,7 +90,7 @@ export function AllProjects() {
                 </p>
               </div>
               {shot && (
-                <div id={`preview-${project.id}`} hidden={!open} className="py-4 md:pl-[14.5rem]">
+                <div id={`preview-${project.id}`} hidden={!open} className="py-4 md:pl-[14.5rem] lg:pl-[12rem] xl:pl-[14.5rem]">
                   <Image src={shot.image} alt={shot.alt} className="w-full max-w-[720px]" sizes="(width >= 48rem) 720px, 100vw" />
                 </div>
               )}
