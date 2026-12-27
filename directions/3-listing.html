@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction 3, Listing</title>
+<style>
+@font-face { font-family: 'Libertinus Serif'; src: url(fonts/libertinus-serif.woff2) format('woff2'); }
+@font-face { font-family: 'Libertinus Mono'; src: url(fonts/libertinus-mono.woff2) format('woff2'); }
+:root { --paper: #FFFFFF; --ink: #21182B; --soft: #6A5F75; --rule: #DCD6E0; --accent: #B0125B; --m: 48px; color-scheme: light; }
+:root[data-theme=dark] { --paper: #2A1622; --ink: #F6ECEF; --soft: #BFA4B1; --rule: #5A3E4E; --accent: #FF9EBB; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 400 19px/1.4 'Libertinus Serif', serif; transition: background-color .4s, color .4s; }
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; } a:hover { color: var(--accent); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hero { height: 100svh; min-height: 740px; max-height: 1080px; padding: 28px var(--m) 32px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 40px; overflow: hidden; }
+header { display: flex; justify-content: space-between; gap: 24px; } nav { display: flex; gap: 28px; } nav a { text-decoration: none; }
+.page { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 64px; min-height: 0; }
+.side { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; min-height: 0; }
+.lead { font-size: 27px; line-height: 1.28; text-wrap: pretty; }
+pre { font: 14px/21px 'Libertinus Mono', monospace; counter-reset: l; }
+pre span { display: block; counter-increment: l; padding-left: 40px; position: relative; white-space: pre; }
+pre span::before { content: counter(l); position: absolute; left: 0; width: 22px; text-align: right; color: var(--soft); }
+pre span.on { color: var(--accent); } pre span.on::before { color: var(--accent); }
+.ctl { display: flex; gap: 24px; margin-top: 20px; } .ctl button { text-decoration: underline 1px; text-underline-offset: 4px; } .ctl button:hover { color: var(--accent); }
+.stage { position: relative; min-height: 0; min-width: 0; }
+.light, .dark { position: absolute; inset: 0; } :root[data-theme=light] .dark, :root[data-theme=dark] .light { display: none; }
+:root[data-theme=light] .d-only, :root[data-theme=dark] .l-only { display: none; }
+/* the waterfall: one line per swap, each set larger than the last */
+.fall { display: flex; flex-direction: column; justify-content: flex-end; }
+.row { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: baseline; opacity: 0; white-space: pre; } .row.in { opacity: 1; }
+.row code { font: 14px/1 'Libertinus Mono', monospace; color: var(--soft); } .row b { font-weight: 400; line-height: .92; letter-spacing: -.01em; margin-left: -.04em; } .row i { font-style: normal; color: var(--accent); }
+.row u { text-decoration: none; display: inline-block; width: .26em; height: .05em; background: currentColor; margin: 0 .05em; }
+/* the log: the line under the lens is the one you read */
+.log { overflow: hidden; cursor: default; touch-action: pan-y; } .log canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scrub { width: 100%; accent-color: var(--accent); height: 28px; }
+.now { color: var(--soft); min-height: 2.8em; }
+@media (max-width: 860px) {
+  :root { --m: 20px; } body { font-size: 17px; } .opt { display: none; } nav { gap: 18px; }
+  .hero { gap: 24px; padding-top: 24px; min-height: 780px; } .page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 20px; } .side { display: contents; } .lead { font-size: 21px; order: 1; } .stage { order: 2; } .foot { order: 3; }
+  pre { font-size: 11px; line-height: 14px; } pre span { padding-left: 28px; } pre span::before { width: 16px; } .ctl { margin-top: 10px; } .row { grid-template-columns: 62px minmax(0, 1fr); } .row code { font-size: 11px; }
+}
+</style>
+</head>
+<body>
+<main class="hero">
+  <header>
+    <nav aria-label="Sections"><a href="#handshake">Handshake NFC</a><a href="#work">Work</a><a class="opt" href="#all">All projects</a><a class="opt" href="#journey">Journey</a><a href="#contact">Contact</a></nav>
+    <button type="button" id="theme"></button>
+  </header>
+  <h1 class="sr">Samahith A</h1>
+  <div class="page">
+    <div class="side">
+      <p class="lead">I build software end to end. I founded <a href="#handshake">Handshake NFC</a>, and I study Computer Science at Maharaja Institute of Technology Mysore, class of 2028.</p>
+      <div class="foot">
+        <div class="l-only"><pre id="code" aria-label="Quicksort, the program that is setting the name"></pre><div class="ctl"><button type="button" id="again">Shuffle and sort again</button></div></div>
+        <div class="d-only"><p class="now" id="now" aria-live="polite"></p><input class="scrub" id="scrub" type="range" min="0" aria-label="Move through my commit messages"></div>
+      </div>
+    </div>
+    <div class="stage" id="stage"><div class="light fall" id="fall" aria-hidden="true"></div><div class="dark log" id="log"><canvas id="c" aria-hidden="true"></canvas></div></div>
+  </div>
+</main>
+<script src="data.js"></script>
+<script>
+'use strict';
+const root = document.documentElement, $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)');
+root.dataset.theme = new URLSearchParams(location.search).get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const isDark = () => root.dataset.theme === 'dark', sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- light: quicksort sets the name ---------- */
+const NAME = [...'Samahith A'], CODE = ['function sort(a, lo, hi) {', '  if (lo >= hi) return;', '  const pivot = a[hi];', '  let i = lo;', '  for (let j = lo; j < hi; j++) {', '    if (a[j] < pivot) {', '      swap(a, i, j);', '      i++;', '    }', '  }', '  swap(a, i, hi);', '  sort(a, lo, i - 1);', '  sort(a, i + 1, hi);', '}'];
+$('#code').innerHTML = CODE.map(l => `<span>${l.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(''); const lines = [...$('#code').children];
+const fall = $('#fall'), ruler = document.createElement('canvas').getContext('2d'); let runId = 0, rows = [];
+function trace(a) {
+  const T = [], log = (l, extra) => T.push({ l, ...extra });
+  const swap = (i, j, l) => { if (i === j) return log(l); [a[i], a[j]] = [a[j], a[i]]; log(l, { swap: [i, j], a: [...a] }); };
+  (function sort(lo, hi) { if (lo >= hi) return; log(3); let i = lo; for (let j = lo; j < hi; j++) { log(6); if (a[j] < a[hi]) { swap(i, j, 7); i++; } } swap(i, hi, 11); sort(lo, i - 1); sort(i + 1, hi); })(0, a.length - 1);
+  return T;
+}
+const letters = (a, hit = []) => a.map((id, i) => { const ch = NAME[id] === ' ' ? '<u></u>' : NAME[id]; return hit.includes(i) ? `<i>${ch}</i>` : ch; }).join('');
+function setSizes() {
+  const n = rows.length, w = fall.clientWidth - (innerWidth < 860 ? 62 : 84), h = fall.clientHeight; if (!n || !w) return;
+  ruler.font = '100px "Libertinus Serif"'; const big = Math.min(w / (ruler.measureText('Samahith A').width / 100) * .985, h * .5), min = innerWidth < 860 ? 13 : 15;
+  let lo = .4, hi = .98; const sum = q => { let s = 0; for (let k = 0; k < n; k++) s += Math.max(min, big * q ** k) * (k ? 1.02 : .98); return s; };
+  for (let i = 0; i < 24; i++) { const q = (lo + hi) / 2; if (sum(q) > h) hi = q; else lo = q; }
+  rows.forEach((r, i) => { r.lastChild.style.fontSize = Math.max(min, big * lo ** (n - 1 - i)) + 'px'; });
+}
+async function sortName() {
+  const my = ++runId; let order, T, swaps;
+  do { order = [...NAME.keys()]; for (let i = 9; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [order[i], order[j]] = [order[j], order[i]]; } T = trace([...order]); swaps = T.filter(t => t.swap); } while (swaps.length < 8 || swaps.length > 9);
+  const html = [['input', letters(order)], ...swaps.map((t, k) => [`swap ${t.swap[0]},${t.swap[1]}`, k === swaps.length - 1 ? 'Samahith A' : letters(t.a, t.swap)])];
+  fall.innerHTML = html.map(([c, l]) => `<div class="row"><code>${c}</code><b>${l}</b></div>`).join(''); rows = [...fall.children]; setSizes();
+  if (calm.matches) { rows.forEach(r => r.classList.add('in')); return; }
+  rows[0].classList.add('in'); await sleep(500); let r = 1; const gap = Math.min(110, 4200 / T.length);
+  for (const t of T) { if (my !== runId) return; lines.forEach((l, i) => l.classList.toggle('on', i + 1 === t.l)); if (t.swap) { rows[r++].classList.add('in'); await sleep(gap * 2); } else await sleep(gap); }
+  lines.forEach(l => l.classList.remove('on'));
+}
+$('#again').addEventListener('click', sortName);
+
+/* ---------- dark: the log, read through a lens ---------- */
+const pr = Object.fromEntries(REPOS.map(r => [r[0], r])), used = REPOS.filter(r => MSGS.some(m => m[1] === r[0])), lane = Object.fromEntries(used.map((r, i) => [r[0], i])), Q = MSGS.length;
+const span = used.map(r => { const i = MSGS.map((m, k) => m[1] === r[0] ? k : -1).filter(k => k >= 0); return [i[0], i[i.length - 1]]; });
+const c = $('#c'), x = c.getContext('2d'); let W, H, dpr, col, focus = 0, goal = 0, raf = 0, y = new Float32Array(Q), sz = new Float32Array(Q), auto = 0, t0 = 0;
+const REST = MSGS.findIndex(m => m[2].startsWith('feat: teach every creature'));
+const day = d => new Date(Date.UTC(2025, 5, 1 + d)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+function sizeLog() { const b = $('#log'); W = b.clientWidth; H = b.clientHeight; if (!W) return; dpr = Math.min(devicePixelRatio || 1, 2); c.width = W * dpr; c.height = H * dpr; const g = getComputedStyle(root); col = {}; ['ink', 'soft', 'accent', 'rule', 'paper'].forEach(k => { col[k] = g.getPropertyValue('--' + k).trim(); }); }
+function lens() {
+  const small = W < 600, R = small ? 4.5 : 5.5, big = small ? 26 : 50; let sum = 0; const w = i => { const d = Math.abs(i - focus) / R; return d < 1 ? (Math.cos(d * Math.PI) + 1) / 2 : 0; };
+  let extra = 0; for (let i = 0; i < Q; i++) extra += w(i) ** 1.6; const unit = (H - extra * big) / Q;
+  for (let i = 0; i < Q; i++) { const h = unit + w(i) ** 1.6 * big; y[i] = sum + h / 2; sz[i] = h; sum += h; }
+}
+function draw() {
+  if (!W) return; lens(); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+  const small = W < 600, lw = small ? 3.6 : 8, gx = small ? 108 : 232, X = i => 3 + i * lw, near = Math.round(focus), act = MSGS[near][1];
+  used.forEach((r, i) => { const [a, b] = span[i], on = r[0] === act; x.strokeStyle = on ? col.accent : col.soft; x.globalAlpha = on ? 1 : .5; x.lineWidth = on ? 2 : 1; x.beginPath(); const top = a ? y[a - 1] : 0; x.moveTo(X(Math.max(0, i - 1)), top); x.bezierCurveTo(X(Math.max(0, i - 1)), y[a], X(i), top, X(i), y[a]); x.lineTo(X(i), y[b]); x.stroke(); });
+  x.textBaseline = 'middle';
+  /* the focused line sets the ceiling: its neighbours always stay smaller */
+  const fit = (msg, f) => { x.font = `${f}px "Libertinus Serif"`; const w = x.measureText(msg).width; return w > W - gx ? f * (W - gx) / w : f; }, top = fit(MSGS[near][2], small ? 24 : 46);
+  for (let i = 0; i < Q; i++) {
+    const [, id, msg] = MSGS[i], on = i === near, X0 = X(lane[id]), s = sz[i];
+    x.globalAlpha = 1; x.fillStyle = id === act ? col.accent : col.ink; x.beginPath(); x.arc(X0, y[i], Math.min(small ? 3.4 : 5.5, 1.2 + s * .09), 0, 7); x.fill();
+    if (on || s > 14) { x.globalAlpha = .55; x.strokeStyle = on ? col.accent : col.rule; x.lineWidth = 1; x.beginPath(); x.moveTo(X0 + 8, y[i]); x.lineTo(gx - 10, y[i]); if (s > 14) x.stroke(); }
+    const f = on ? top : fit(msg, Math.min(Math.max(2.2, s * .82), top * Math.max(.3, .82 - .14 * (Math.abs(i - near) - 1)))); x.font = `${f}px "Libertinus Serif"`;
+    x.globalAlpha = on ? 1 : Math.min(.85, .42 + s * .012); x.fillStyle = on ? col.ink : col.soft; x.fillText(msg, gx, y[i]);
+  }
+  x.globalAlpha = 1; note(near);
+}
+let noted = -1; const now = $('#now'), scrub = $('#scrub'); scrub.max = Q - 1;
+function note(i) { if (i === noted) return; noted = i; const m = MSGS[i]; now.textContent = `${pr[m[1]][1]}, ${day(m[0])}`; if (document.activeElement !== scrub) scrub.value = i; scrub.setAttribute('aria-valuetext', `${m[2]}. ${pr[m[1]][1]}, ${day(m[0])}`); }
+function step(t) {
+  raf = 0; if (auto) { const p = Math.min(1, (t - t0) / 4200), e = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2; goal = focus = e * REST; if (p === 1) auto = 0; } else focus += (goal - focus) * (calm.matches ? 1 : .2);
+  draw(); if (auto || Math.abs(goal - focus) > .003) wake();
+}
+const wake = () => { if (!raf) raf = requestAnimationFrame(step); };
+$('#log').addEventListener('pointermove', e => { auto = 0; const p = e.clientY - $('#log').getBoundingClientRect().top; goal = Math.max(0, Math.min(Q - 1, p / H * Q - .5)); wake(); });
+scrub.addEventListener('input', () => { auto = 0; goal = +scrub.value; wake(); });
+function startLog() { sizeLog(); if (calm.matches) { goal = focus = REST; draw(); } else { auto = 1; t0 = performance.now(); wake(); } }
+
+const tb = $('#theme'), label = () => { tb.textContent = isDark() ? 'Light' : 'Dark'; tb.setAttribute('aria-label', `Switch to the ${isDark() ? 'light' : 'dark'} theme`); };
+const start = () => { label(); if (isDark()) { runId++; startLog(); } else sortName(); };
+tb.addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; start(); });
+label(); Promise.all([document.fonts.load('20px "Libertinus Serif"'), document.fonts.load('14px "Libertinus Mono"')]).then(() => { start(); new ResizeObserver(() => { if (isDark()) { sizeLog(); wake(); } else setSizes(); }).observe($('#stage')); });
+</script>
+</body>
+</html>
