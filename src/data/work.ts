@@ -37,13 +37,11 @@ export const work: readonly WorkCard[] = [
   {
     id: 'critter',
     line: 'A 3D monster-catching game that runs in the browser, with an ending.',
-    number: '2',
-    counts: 'towns to explore, and two badges to win',
+    ...commits('critter'),
   },
   {
     id: 'forensi',
     line: 'Can several damaged CCTV frames recover a face better than one? My main idea failed, and the report says so.',
-    number: '3',
-    counts: 'people in the final test, none seen by the system before',
+    ...commits('forensi'),
   },
 ];
