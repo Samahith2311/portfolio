@@ -1,4 +1,5 @@
 import { Header } from '@/components/Header';
+import { RestOfPage } from '@/components/RestOfPage';
 import { AllProjects } from '@/components/sections/AllProjects';
 import { Badges } from '@/components/sections/Badges';
 import { CommitLog } from '@/components/sections/CommitLog';
@@ -29,6 +30,7 @@ export default function Home() {
         <Journey />
       </main>
       <Contact />
+      <RestOfPage />
     </>
   );
 }

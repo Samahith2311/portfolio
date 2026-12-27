@@ -143,6 +143,12 @@
   }
 }
 
+/* Until the page has started, sections off screen are not laid out. */
+:root[data-starting] :is(main > section + section, footer) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60rem;
+}
+
 /* The one filled button style. */
 @utility button {
   min-height: 2.75rem;

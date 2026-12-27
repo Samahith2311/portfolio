@@ -6,5 +6,7 @@ export const OPENING_KEY = 'opening';
  * wrong one, and decides whether this visit gets the opening: once per visit,
  * from the top of the page, and never with reduced motion. If the opening has
  * not started after four seconds the page stops waiting for it.
+ * `data-starting` holds back the sections below the hero, unless the visitor
+ * came for one of them.
  */
-export const themeScript = `(()=>{const e=document.documentElement;let t,o;try{t=localStorage.getItem('${THEME_KEY}');o=sessionStorage.getItem('${OPENING_KEY}')}catch{}e.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(!o&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){e.dataset.opening='';setTimeout(()=>{if(e.dataset.opening==='')delete e.dataset.opening},4000)}})()`;
+export const themeScript = `(()=>{const e=document.documentElement;let t,o;try{t=localStorage.getItem('${THEME_KEY}');o=sessionStorage.getItem('${OPENING_KEY}')}catch{}e.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(!location.hash)e.dataset.starting='';if(!o&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){e.dataset.opening='';setTimeout(()=>{if(e.dataset.opening==='')delete e.dataset.opening},4000)}})()`;
