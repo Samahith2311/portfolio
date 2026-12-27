@@ -122,7 +122,7 @@ export function PhoneHero() {
       <Photo letters={letters} onTurn={setLetters} />
       <div className="relative z-[3] bg-paper px-5 pt-4 pb-[calc(4.25rem+env(safe-area-inset-bottom))] transition-colors duration-700">
         <p className="text-lg font-medium">
-          I build software end to end. I founded <a href="#handshake" className="link py-2.5">Handshake NFC</a>, and I study Computer Science.
+          I build software end to end. I founded <a href="#handshake" className="link py-2.5 text-accent">Handshake NFC</a>, and I study Computer Science.
         </p>
         <div className="relative mt-2 min-h-[3.25rem] text-soft">
           <SkipOpening />
