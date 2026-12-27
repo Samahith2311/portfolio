@@ -50,7 +50,7 @@ export function Work() {
             </div>
             <figcaption className="mt-3 text-sm text-soft">The student and admin screens, filled with made-up data.</figcaption>
           </figure>
-          <div className="md:col-span-4 md:self-end">
+          <div className="md:col-span-4">
             <p>
               A Flutter app with student, driver and admin roles. The driver’s phone reports the bus every 10 seconds, students see when it will reach their stop and get an alert when it is near, and it copes with going offline. In English and Kannada.
             </p>
@@ -62,7 +62,7 @@ export function Work() {
           <p className="text-xl font-semibold md:col-span-9 md:text-2xl">
             Can several frames of damaged CCTV recover a face better than one upscaled frame?
           </p>
-          <div className="md:col-span-5 md:self-end">
+          <div className="md:col-span-5">
             <p>
               I fixed the tests before running them, ran the final one once on three people the system had not seen, and the main hypothesis failed. The report says so.
             </p>
