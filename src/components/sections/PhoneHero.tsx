@@ -113,7 +113,7 @@ export function PhoneHero() {
 
   const [letters, setLetters] = useState(false);
   return (
-    <section ref={hero} aria-label="Introduction" className="@container relative flex h-svh max-h-[58rem] min-h-[36rem] flex-col overflow-hidden md:hidden">
+    <section ref={hero} aria-label="Introduction" className="@container relative flex h-svh max-h-[58rem] min-h-[35rem] flex-col overflow-hidden md:hidden">
       <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
       <h1 className="relative z-[1] mt-[calc(1rem+env(safe-area-inset-top))] pl-2.5 text-[calc((100cqw-1.5rem)/4.14)] leading-[0.76] font-extrabold whitespace-nowrap [font-stretch:75%]">
         {profile.name}
