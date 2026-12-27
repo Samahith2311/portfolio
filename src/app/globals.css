@@ -384,21 +384,6 @@
   }
 }
 
-/* The same button in outline, for the choices beside the main one. */
-@utility button-line {
-  min-height: 3.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid var(--line);
-  font-weight: 600;
-  text-align: center;
-
-  &:hover {
-    border-color: var(--ink);
-  }
-}
-
 /* One line that opens to show more. The sign beside it is a plus that loses its upright. */
 @utility more {
   & > summary {

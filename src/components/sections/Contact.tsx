@@ -1,6 +1,9 @@
 import { Strands } from '@/components/Strands';
 import { elsewhere, profile } from '@/data/profile';
 
+/** Each link hangs a little lower than the one before it, like the threads under my name. */
+const drops = ['h-5', 'h-9', 'h-13', 'h-17'];
+
 /** The page ends the way it began, turned over: the threads come down into my name. */
 export function Contact() {
   return (
@@ -8,13 +11,21 @@ export function Contact() {
       <div className="page lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr] lg:gap-x-12">
         <h2 className="text-2xl md:text-3xl">Write to me</h2>
         <p className="mt-3 max-w-[40ch] text-lg">For internships, collaborations or a question about Handshake cards.</p>
-        <div className="mt-8 grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-4 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:max-w-none lg:grid-cols-2 lg:self-start">
-          <a href={`mailto:${profile.email}`} className="button col-span-full min-h-16 justify-center px-2 text-lg lg:min-h-20 lg:text-xl">
+        <div className="mt-8 max-w-3xl lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:max-w-none lg:self-start">
+          <a href={`mailto:${profile.email}`} className="button min-h-20 w-full justify-center px-2 text-[clamp(1.25rem,6vw,2rem)] lg:min-h-28 xl:text-2xl">
             <span className="sr-only">Email me at </span>{profile.email}
           </a>
-          {elsewhere.map(({ label, href }) => (
-            <a key={href} href={href} target="_blank" rel="noopener" className="button-line">{label}</a>
-          ))}
+          <ul className="grid grid-cols-4">
+            {elsewhere.map(({ label, href }, i) => (
+              <li key={href}>
+                <a href={href} target="_blank" rel="noopener" className="group flex flex-col items-center text-center">
+                  <span aria-hidden="true" className={`w-0.5 bg-line group-hover:bg-ink ${drops[i]}`} />
+                  <span aria-hidden="true" className="h-2 w-3.5 rounded-[50%] bg-line group-hover:bg-ink" />
+                  <span className="link mt-2 pb-2">{label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
         <details className="more mt-8 max-w-3xl lg:mt-4">
           <summary>How I counted the commits</summary>
