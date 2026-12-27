@@ -21,7 +21,7 @@ export interface FieldLayout {
 
 export interface FieldEvents {
   onReady(): void;
-  onProgress(comparisons: number, moves: number, sorting: boolean): void;
+  onProgress(comparisons: number, moves: number): void;
   /** The picked thread moved, so anything anchored to it should follow. */
   onAnchor(x: number, y: number): void;
 }
@@ -65,6 +65,7 @@ export class ThreadField {
   private pointerY = 0;
   private labelWidths = new Map<number, number>();
   private labelBoxes: { id: number; left: number; right: number; top: number; bottom: number }[] = [];
+  private counted = -1;
   private frame = 0;
   private last = 0;
   private visible = true;
@@ -248,7 +249,9 @@ export class ThreadField {
       }
     }
     this.paint();
-    this.events.onProgress(Math.round(this.run.comparisons * this.pen), Math.round(this.run.moves * this.pen), this.phase === 'gather' || this.phase === 'sort');
+    const comparisons = Math.round(this.run.comparisons * this.pen);
+    if (comparisons !== this.counted) this.events.onProgress(comparisons, Math.round(this.run.moves * this.pen));
+    this.counted = comparisons;
     if (this.picked !== null) this.events.onAnchor(this.px(this.shown.x[this.picked][this.sampleAt(this.pointerY)]), this.pointerY);
     if (moving) this.wake();
   };

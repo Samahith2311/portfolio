@@ -27,5 +27,6 @@ export function formatSpan(first: number, last: number): string {
   return `${start.join(' ')} to ${b.join(' ')}`;
 }
 
-export const formatNumber = (n: number): string => n.toLocaleString('en-US');
+const grouped = new Intl.NumberFormat('en-US');
+export const formatNumber = (n: number): string => grouped.format(n);
 export const countCommits = (n: number): string => `${formatNumber(n)} commit${n === 1 ? '' : 's'}`;
