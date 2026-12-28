@@ -31,6 +31,9 @@ export function CommitFlight() {
     let frame = 0;
     let near = false;
     let gone = false;
+    /** The day the threads underneath were last drawn up to. They only change when it does. */
+    let drawn: number | null = null;
+    let shownCount = -1;
 
     const progress = () => {
       const box = outer.getBoundingClientRect();
@@ -49,10 +52,17 @@ export function CommitFlight() {
         frame = requestAnimationFrame(paint);
         return;
       }
-      ctx.clearRect(0, 0, surface.clientWidth, surface.clientHeight);
       const day = landed ? library.commits[landed - 1].day : activeDays[0];
-      if (landed) drawHanging(ctx, hanger, marks, day, colours);
-      count.current!.textContent = landed ? `${countCommits(landed)} by ${formatDay(day)}` : 'Scroll to weave them';
+      if (landed !== shownCount) {
+        shownCount = landed;
+        count.current!.textContent = landed ? `${countCommits(landed)} by ${formatDay(day)}` : 'Scroll to weave them';
+      }
+      const upTo = landed ? day : -1;
+      if (upTo !== drawn) {
+        drawn = upTo;
+        ctx.clearRect(0, 0, surface.clientWidth, surface.clientHeight);
+        if (landed) drawHanging(ctx, hanger, marks, day, colours);
+      }
     };
     const draw = () => { frame ||= requestAnimationFrame(paint); };
 
@@ -66,6 +76,8 @@ export function CommitFlight() {
     const build = () => {
       drop();
       if (!near || !library) return;
+      drawn = null;
+      shownCount = -1;
       const [width, height] = [surface.clientWidth, surface.clientHeight];
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       surface.width = Math.round(width * ratio);
