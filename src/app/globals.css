@@ -180,15 +180,6 @@
   }
 }
 
-/* My photo waits below the drawing while the opening plays, then comes up. */
-@utility arrives {
-  transition: translate 0.8s var(--ease-out);
-
-  :root[data-opening] section:not([data-arrived]) > & {
-    translate: 0 100%;
-  }
-}
-
 /*
  * The selected work is a pile of cards. Each one stops near the top of the
  * screen and the next slides over it, while those underneath draw back. It is
@@ -242,18 +233,6 @@
 @keyframes draw-back {
   to {
     transform: scale(calc(1 - (var(--cards) - 1 - var(--i)) * 0.018));
-  }
-}
-
-/* A thin edge of the page's own colour, so my hair stands clear of the letters behind it. */
-@utility cutout {
-  filter: drop-shadow(2.5px 0 0 var(--paper)) drop-shadow(-2.5px 0 0 var(--paper)) drop-shadow(0 -2.5px 0 var(--paper));
-}
-
-/* On wide screens the photo no longer reaches the sides of the page, so its two straight edges fade out. Only the sleeves are touched. */
-@utility sleeves {
-  @media (width >= 64rem) {
-    mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
   }
 }
 

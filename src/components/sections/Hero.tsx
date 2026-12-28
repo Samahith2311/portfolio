@@ -1,21 +1,17 @@
 'use client';
 
-import Image from 'next/image';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import me from '@/assets/portrait/me.webp';
+import { useEffect, useRef } from 'react';
 import { SkipOpening } from '@/components/SkipOpening';
 import { profile } from '@/data/profile';
 import { activeDays, countCommits, formatDay } from '@/lib/history';
 import { openingEnded, openingStarted, openingWanted, skipOpening } from '@/lib/opening/state';
-import type { Portrait } from '@/lib/portrait';
 import { RIPPLE } from '@/lib/theme';
 import { typeOut } from '@/lib/typing';
-import { rainSource } from '@/lib/rain';
 import { across, drawHanging, hangingTile, knots, type Hanger } from '@/lib/threads/hanging';
 import { THREADS } from '@/lib/threads/shapes';
 import { Strings } from '@/lib/threads/strings';
 
-/** From here up the hero is laid out across the screen: my name along the top, me to the right, the words to the left. */
+/** From here up the hero is laid out across the screen: my name along the top, the words at the bottom left. */
 const WIDE = 1024;
 const today = activeDays[activeDays.length - 1];
 const colours = () => {
@@ -24,7 +20,7 @@ const colours = () => {
 };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)');
 
-/** My name, with a thread for each project hanging from it, and me in front of them. */
+/** My name, with a thread for each project hanging from it. */
 export function Hero() {
   const hero = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -117,8 +113,6 @@ export function Hero() {
           opacity: 1,
           onLanded(landed) {
             if (!landed) return;
-            /* The commits have the stage first. I come up as the last of them land. */
-            if (landed > loaded.commits.length * 0.3) section.dataset.arrived = '';
             const { day } = loaded.commits[landed - 1];
             if (day !== until) {
               until = day;
@@ -164,7 +158,6 @@ export function Hero() {
 
   useEffect(() => typeOut(intro.current!), []);
 
-  const [letters, setLetters] = useState(false);
   return (
     <section ref={hero} aria-label="Introduction" className="@container relative flex h-svh max-h-[58rem] min-h-[35rem] flex-col overflow-hidden md:h-[calc(100svh-3.5rem)] lg:block lg:max-h-[min(80rem,72vw)] lg:[--name:calc((100cqw-5rem)/5.94)]">
       <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
@@ -172,7 +165,8 @@ export function Hero() {
         {profile.name}
         <span ref={baseline} aria-hidden="true" className="inline-block" />
       </h1>
-      <Photo letters={letters} onTurn={setLetters} />
+      {/* The room the threads hang in. */}
+      <div className="min-h-0 flex-1 lg:hidden" />
       <div ref={words} className="relative z-[3] bg-paper px-5 pt-4 pb-[calc(4.25rem+env(safe-area-inset-bottom))] transition-colors duration-700 md:px-10 md:pb-6 lg:absolute lg:bottom-10 lg:left-10 lg:w-[31cqw] lg:max-w-[40rem] lg:bg-transparent lg:p-0">
         <p ref={intro} className="typed text-lg font-medium xl:text-xl xl:font-medium 2xl:text-[2rem] 2xl:leading-[2.5rem]">
           I build software end to end. I founded <a href="#handshake" className="link py-2.5 text-accent">Handshake NFC</a>, and I study Computer Science.
@@ -180,65 +174,9 @@ export function Hero() {
         <div className="relative mt-2 min-h-[3.25rem] text-soft">
           <SkipOpening />
           <span ref={count} aria-hidden="true" className="absolute inset-x-0 top-0 hidden text-ink in-data-opening:block" />
-          <p role="status" className="note">
-            {letters
-              ? <>Drawn with my C++ for <a href={rainSource} target="_blank" rel="noopener" className="link py-3 text-ink">Trapping rain water</a>. <Press /> for the photo.</>
-              : <>One thread per project, one mark per day I committed. <Press /> my photo.</>}
-          </p>
+          <p className="note">One thread per project, one mark per day I committed.</p>
         </div>
       </div>
     </section>
-  );
-}
-
-/** What to do depends on what you are holding. */
-function Press() {
-  return <><span className="pointer-coarse:hidden">Click</span><span className="hidden pointer-coarse:inline">Tap</span></>;
-}
-
-/** A tap turns the photo into characters from my code, and another turns it back. */
-function Photo({ letters, onTurn }: { letters: boolean; onTurn: (letters: boolean) => void }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const photo = useRef<HTMLImageElement>(null);
-  const portrait = useRef<Promise<Portrait>>(null);
-  const [covered, setCovered] = useState(false);
-  const stop = useRef(() => {});
-  useEffect(() => () => stop.current(), []);
-
-  /** The characters are only fetched once someone reaches for the photo. */
-  const load = () => (portrait.current ??= import('@/lib/portrait').then(async ({ Portrait }) => {
-    const surface = canvas.current!;
-    const family = getComputedStyle(surface).fontFamily;
-    await Promise.all([photo.current!.decode(), document.fonts.load(`600 9px ${family}`)]);
-    const drawing = new Portrait(surface, photo.current!, calm(), setCovered);
-    const fit = () => drawing.resize({ ...colours(), dark: document.documentElement.dataset.theme === 'dark', font: (size) => `600 ${size}px ${family}` });
-    fit();
-    const resizer = new ResizeObserver(fit);
-    resizer.observe(surface);
-    const themes = new MutationObserver(fit);
-    themes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    stop.current = () => {
-      resizer.disconnect();
-      themes.disconnect();
-      drawing.destroy();
-    };
-    return drawing;
-  }));
-
-  const onClick = async (event: MouseEvent<HTMLButtonElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    /* A key press has no place, so it starts from my face. */
-    const [x, y] = event.detail ? [event.clientX - box.left, event.clientY - box.top] : [box.width / 2, box.height * 0.4];
-    const drawing = await load();
-    drawing.turn(!letters, x, y);
-    onTurn(!letters);
-  };
-
-  return (
-    <button type="button" aria-pressed={letters} onPointerDown={load} onClick={onClick} className="arrives relative z-[2] mt-[-2.4cqw] min-h-0 flex-1 touch-manipulation -outline-offset-4! lg:absolute lg:right-[11%] lg:bottom-0 lg:mt-0 lg:aspect-[800/939] lg:h-[min(100%-1.5rem-var(--name)*0.42,66cqw)]">
-      <Image ref={photo} src={me} alt={`${profile.name}, facing the camera`} preload sizes="(width >= 64rem) 45vw, 100vw" className={`cutout sleeves absolute inset-0 size-full object-cover object-top ${covered ? 'opacity-0' : ''}`} />
-      <canvas ref={canvas} aria-hidden="true" className={`sleeves absolute inset-0 size-full font-mono ${covered ? '' : 'opacity-0'}`} />
-      <span className="sr-only">. Draw me in characters from my own code</span>
-    </button>
   );
 }
