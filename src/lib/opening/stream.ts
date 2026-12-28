@@ -100,12 +100,23 @@ const fragmentShader = /* glsl */ `#version 300 es
   }
 `;
 
+export interface Stream {
+  /** Draws the moment this many seconds in, and says how many commits have landed. Nothing until the card is ready. */
+  draw(time: number): number | null;
+  /** True once the graphics card has failed to prepare. */
+  failed(): boolean;
+  destroy(): void;
+}
+
+/** How long the whole film is, in seconds. */
+export const LENGTH = END;
+
 /**
- * The opening. All my commits come forward as 36 strands, one per project, with
- * the oldest in front. Each one lands as a piece of its thread, so the last
- * frame is the same picture the hero goes on drawing.
+ * All my commits as 36 strands, one per project, with the oldest in front. Each
+ * one lands as a piece of its thread. Whoever holds this decides what time it
+ * is: the opening plays it, and the scroll section follows your scrolling.
  */
-export function playStream({ over, tiles, quiet, line, accent, opacity, onLanded, onEnd }: StreamOptions): () => void {
+export function createStream({ over, tiles, quiet, line, accent, opacity }: Omit<StreamOptions, 'onLanded' | 'onEnd'>): Stream {
   const [width, height] = [over.clientWidth, over.clientHeight];
   const canvas = document.createElement('canvas');
   /* Software drawing would play in slow motion, so it counts as no graphics card. */
@@ -165,8 +176,8 @@ export function playStream({ over, tiles, quiet, line, accent, opacity, onLanded
     gl.vertexAttribDivisor(i, name === 'corner' ? 0 : 1);
   });
 
-  let time = 0;
   let clock: WebGLUniformLocation | null = null;
+  let broken = false;
   const prepare = () => {
     const at = (name: string) => gl.getUniformLocation(program, name);
     const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -182,44 +193,65 @@ export function playStream({ over, tiles, quiet, line, accent, opacity, onLanded
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     clock = at('time');
   };
+  /* Let the graphics card prepare in the background where it can, so the page never freezes. */
+  const background = gl.getExtension('KHR_parallel_shader_compile');
+  const ready = () => {
+    if (clock) return true;
+    if (broken || (background && !gl.isContextLost() && !gl.getProgramParameter(program, background.COMPLETION_STATUS_KHR))) return false;
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      broken = true;
+      return false;
+    }
+    prepare();
+    return true;
+  };
 
+  return {
+    draw(time) {
+      if (!ready()) return null;
+      gl.uniform1f(clock, time);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+      let landed = 0;
+      while (landed < count && landings[landed] + LANDING * 0.8 <= time) landed++;
+      return landed;
+    },
+    failed: () => broken,
+    destroy() {
+      canvas.remove();
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    },
+  };
+}
+
+/** The opening: the film played once, so the last frame is the same picture the hero goes on drawing. */
+export function playStream({ onLanded, onEnd, ...options }: StreamOptions): () => void {
+  const stream = createStream(options);
+  let time = 0;
   let frame = 0;
   let last = 0;
   let began = 0;
-  let landed = 0;
   let finished = false;
   const stop = () => {
     if (finished) return;
     finished = true;
     cancelAnimationFrame(frame);
     onEnd();
-    canvas.remove();
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    stream.destroy();
   };
   const step = (now: number) => {
-    /* A slow frame slows the film down a little, it never cuts it. */
-    time += last ? Math.min(0.05, (now - last) / 1000) : 0;
-    last = now;
-    began ||= now;
-    while (landed < count && landings[landed] + LANDING * 0.8 <= time) landed++;
-    onLanded(landed);
-    if (time >= END || now - began > 5000) return stop();
-    gl.uniform1f(clock, time);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
-    frame = requestAnimationFrame(step);
-  };
-  /* Let the graphics card prepare in the background where it can, so the page never freezes. */
-  const background = gl.getExtension('KHR_parallel_shader_compile');
-  const wait = () => {
-    if (background && !gl.isContextLost() && !gl.getProgramParameter(program, background.COMPLETION_STATUS_KHR)) {
-      frame = requestAnimationFrame(wait);
-      return;
+    const landed = stream.draw(time);
+    if (stream.failed()) return stop();
+    if (landed !== null) {
+      /* A slow frame slows the film down a little, it never cuts it. */
+      time += last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      began ||= now;
+      onLanded(landed);
+      if (time >= END || now - began > 5000) return stop();
     }
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return stop();
-    prepare();
     frame = requestAnimationFrame(step);
   };
-  frame = requestAnimationFrame(wait);
+  frame = requestAnimationFrame(step);
   return stop;
 }
