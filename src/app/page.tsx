@@ -2,6 +2,7 @@ import { BottomBar } from '@/components/BottomBar';
 import { Header } from '@/components/Header';
 import { RestOfPage } from '@/components/RestOfPage';
 import { AllProjects } from '@/components/sections/AllProjects';
+import { CommitFlight } from '@/components/sections/CommitFlight';
 import { CommitLog } from '@/components/sections/CommitLog';
 import { Contact } from '@/components/sections/Contact';
 import { Handshake } from '@/components/sections/Handshake';
@@ -21,6 +22,7 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
+        <CommitFlight />
         <Handshake />
         <Work />
         <AllProjects />
