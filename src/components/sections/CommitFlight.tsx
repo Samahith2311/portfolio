@@ -34,16 +34,23 @@ export function CommitFlight() {
     /** The day the threads underneath were last drawn up to. They only change when it does. */
     let drawn: number | null = null;
     let shownCount = -1;
+    /** How far the picture has got, and when it was last moved. It glides after the scroll, so a wheel's steps do not show. */
+    let flown = -1;
+    let last = 0;
 
     const progress = () => {
       const box = outer.getBoundingClientRect();
       /* The last part of the way holds the finished picture still. */
       return Math.max(0, Math.min(1, -box.top / ((box.height - inner.clientHeight) * 0.85)));
     };
-    const paint = () => {
+    const paint = (now: number) => {
       frame = 0;
       if (!stream || !library) return;
-      const landed = stream.draw(START + progress() * (library.LENGTH - START));
+      const target = progress();
+      const passed = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+      let next = flown < 0 ? target : flown + (target - flown) * (1 - Math.exp(-passed * 7));
+      if (Math.abs(target - next) < 0.0004) next = target;
+      const landed = stream.draw(START + next * (library.LENGTH - START));
       if (stream.failed()) {
         outer.hidden = true;
         return;
@@ -52,6 +59,9 @@ export function CommitFlight() {
         frame = requestAnimationFrame(paint);
         return;
       }
+      flown = next;
+      last = next === target ? 0 : now;
+      if (next !== target) frame = requestAnimationFrame(paint);
       const day = landed ? library.commits[landed - 1].day : activeDays[0];
       if (landed !== shownCount) {
         shownCount = landed;
@@ -77,6 +87,8 @@ export function CommitFlight() {
       drop();
       if (!near || !library) return;
       drawn = null;
+      flown = -1;
+      last = 0;
       shownCount = -1;
       const [width, height] = [surface.clientWidth, surface.clientHeight];
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
