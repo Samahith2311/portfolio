@@ -3,6 +3,7 @@ import { Header } from '@/components/Header';
 import { RestOfPage } from '@/components/RestOfPage';
 import { AllProjects } from '@/components/sections/AllProjects';
 import { CommitLog } from '@/components/sections/CommitLog';
+import { Connections } from '@/components/sections/Connections';
 import { Contact } from '@/components/sections/Contact';
 import { Handshake } from '@/components/sections/Handshake';
 import { Hero } from '@/components/sections/Hero';
@@ -21,6 +22,7 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
+        <Connections />
         <Handshake />
         <Work />
         <AllProjects />
