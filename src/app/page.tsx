@@ -4,7 +4,6 @@ import { RestOfPage } from '@/components/RestOfPage';
 import { AllProjects } from '@/components/sections/AllProjects';
 import { CommitLog } from '@/components/sections/CommitLog';
 import { Contact } from '@/components/sections/Contact';
-import { Flight } from '@/components/sections/Flight';
 import { Handshake } from '@/components/sections/Handshake';
 import { Hero } from '@/components/sections/Hero';
 import { Journey } from '@/components/sections/Journey';
@@ -22,7 +21,6 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
-        <Flight />
         <Handshake />
         <Work />
         <AllProjects />
