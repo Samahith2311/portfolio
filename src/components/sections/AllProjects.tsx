@@ -76,7 +76,7 @@ export function AllProjects() {
           const mine = project.id === 'handshake';
           return (
             <li key={project.id} id={`project-${project.id}`} className="bg-paper pt-3 transition-colors duration-700">
-              <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 lg:grid-cols-[11rem_minmax(0,1fr)_3rem_10.5rem] lg:gap-x-6 xl:grid-cols-[16rem_minmax(0,1fr)_3rem_10.5rem]">
+              <div className="swings grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 lg:grid-cols-[11rem_minmax(0,1fr)_3rem_10.5rem] lg:gap-x-6 xl:grid-cols-[16rem_minmax(0,1fr)_3rem_10.5rem]">
                 <h3 className={`max-lg:col-span-2 max-lg:text-lg xl:text-lg ${mine ? 'text-accent' : ''}`}>{project.name}</h3>
                 <p className="text-soft max-lg:col-span-2">{project.what}</p>
                 <p className="font-semibold lg:text-right">
