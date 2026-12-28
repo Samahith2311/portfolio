@@ -92,11 +92,11 @@ export function Connections() {
         {projects.map((project, thread) => {
           const href = thread === HANDSHAKE ? '#handshake' : (project.live ?? project.code ?? `#project-${project.id}`);
           return (
-            <li key={project.id} className="flex h-14 items-center pl-3 transition-opacity duration-300 data-waiting:opacity-25 lg:pl-10" style={shape ? { width: shape.end - 12 } : undefined}>
-              <a href={href} {...(href.startsWith('#') ? {} : { target: '_blank', rel: 'noopener' })} className="flex min-h-11 w-full min-w-0 items-center gap-x-4">
-                <span className={`shrink-0 truncate font-semibold md:w-56 ${thread === HANDSHAKE ? 'text-accent' : ''} max-md:max-w-[65%]`}>{project.name}</span>
+            <li key={project.id} className="flex h-14 items-center pl-3 transition-opacity duration-300 data-waiting:opacity-25 lg:pl-10" style={shape ? { width: shape.end - 14 } : undefined}>
+              <a href={href} {...(href.startsWith('#') ? {} : { target: '_blank', rel: 'noopener' })} className="flex min-h-11 w-full min-w-0 flex-col justify-center pr-2 md:flex-row md:items-center md:justify-start md:gap-x-4">
+                <span className={`shrink-0 truncate font-semibold max-md:max-w-full md:w-56 ${thread === HANDSHAKE ? 'text-accent' : ''}`}>{project.name}</span>
                 <span className="min-w-0 flex-1 truncate text-soft max-md:hidden">{project.what}</span>
-                <span className="ml-auto shrink-0 text-sm text-soft">{countCommits(project.commits)}</span>
+                <span className="shrink-0 text-sm text-soft md:ml-auto">{countCommits(project.commits)}</span>
               </a>
             </li>
           );
