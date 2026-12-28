@@ -81,9 +81,9 @@ export function Connections() {
       {shape && (
         <svg ref={lines} aria-hidden="true" width={width} height={shape.height} fill="none" className="pointer-events-none absolute top-0 left-0">
           {threads.map((thread) => (
-            <g key={projects[thread].id} className={thread === HANDSHAKE ? 'text-accent' : 'text-line'}>
-              <path d={shape.path(thread)} stroke="currentColor" strokeWidth={thread === HANDSHAKE ? 3 : width < 768 ? 1.2 : 2} />
-              <circle cx={shape.end} cy={shape.row(thread)} r={thread === HANDSHAKE ? 6 : 4} fill="currentColor" />
+            <g key={projects[thread].id} className={thread === HANDSHAKE ? '[--thread:var(--accent)]' : '[--thread:var(--line)]'}>
+              <path d={shape.path(thread)} stroke="var(--thread)" strokeWidth={thread === HANDSHAKE ? 3 : width < 768 ? 1.2 : 2} />
+              <circle cx={shape.end} cy={shape.row(thread)} r={thread === HANDSHAKE ? 6 : 4} fill="var(--thread)" />
             </g>
           ))}
         </svg>
