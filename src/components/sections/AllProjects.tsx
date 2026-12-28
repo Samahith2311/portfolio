@@ -99,7 +99,9 @@ export function AllProjects() {
                 </div>
               )}
               {/* The project's own thread closes its row, in place of a plain line. */}
-              <ProjectThread days={project.days} accent={mine} />
+              <div className="draws">
+                <ProjectThread days={project.days} accent={mine} />
+              </div>
             </li>
           );
         })}

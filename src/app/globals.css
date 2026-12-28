@@ -261,6 +261,28 @@
   }
 }
 
+@utility draws {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation-name: draw-across;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 50% cover 45%;
+    }
+  }
+}
+
+@keyframes draw-across {
+  from {
+    clip-path: inset(-0.5rem 100% -0.5rem 0);
+  }
+
+  to {
+    clip-path: inset(-0.5rem 0 -0.5rem 0);
+  }
+}
+
 /* Until the page has started, sections off screen are not laid out. */
 :root[data-starting] :is(main > section:not([aria-label]), footer) {
   content-visibility: auto;
