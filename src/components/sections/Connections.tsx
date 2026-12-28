@@ -7,28 +7,39 @@ import { HANDSHAKE, THREADS } from '@/lib/threads/shapes';
 
 const ROW = 56;
 const BEND = 14;
+/** Lighter and darker strands, so the rope has a near side and a far one. */
+const SHADES = [1, 0.65, 0.4];
 
 /** Everything is worked out from the width, so the lines need no measuring of the rows. */
 function layout(width: number) {
   const phone = width < 768;
   const margin = width < 1024 ? 12 : 40;
-  const gap = phone ? 2.4 : 6;
-  /** The stretch where the threads gather from across the page into one cord. */
-  const gather = phone ? 200 : 300;
+  /** Half the width of the rope, and how far down it takes to twist once round. */
+  const radius = phone ? 16 : 44;
+  const turn = phone ? 300 : 520;
+  /** The stretch where the threads gather from across the page into one rope. */
+  const gather = phone ? 220 : 340;
   const slot = (width - margin * 2) / THREADS;
-  const cord = (thread: number) => width - margin - (THREADS - thread - 0.5) * gap;
-  const end = cord(0) - BEND - (phone ? 6 : 24);
+  const middle = width - margin - radius - (phone ? 2 : 24);
+  const end = middle - radius - BEND - (phone ? 6 : 32);
   const row = (thread: number) => gather + thread * ROW + ROW / 2;
+  const angle = (thread: number, y: number) => ((y - gather) / turn + thread / THREADS) * Math.PI * 2;
+  const rope = (thread: number, y: number) => middle + Math.sin(angle(thread, y)) * radius;
   return {
     margin,
     end,
     gather,
     row,
     height: gather + THREADS * ROW,
-    /* Down from where it hangs under my name, into the cord, and off to its project. The leftmost leaves first, so none cross. */
+    /* Down from where it hangs under my name, round the rope, and off to its project. */
     path(thread: number) {
-      const [from, x, y] = [margin + (thread + 0.5) * slot, cord(thread), row(thread)];
-      return `M${from} 0C${from} ${gather / 2} ${x} ${gather / 2} ${x} ${gather}V${y - BEND}Q${x} ${y} ${x - BEND} ${y}H${end}`;
+      const [from, x, y] = [margin + (thread + 0.5) * slot, rope(thread, gather), row(thread)];
+      /* It joins the rope already heading the way the twist goes, so there is no corner. */
+      const slope = (Math.cos(angle(thread, gather)) * radius * Math.PI * 2) / turn;
+      let d = `M${from} 0C${from} ${gather / 2} ${x - (slope * gather) / 3} ${(gather * 2) / 3} ${x} ${gather}`;
+      for (let at = gather + 8; at < y - BEND; at += 8) d += `L${rope(thread, at).toFixed(1)} ${at}`;
+      const leave = rope(thread, y - BEND);
+      return `${d}L${leave.toFixed(1)} ${y - BEND}Q${leave.toFixed(1)} ${y} ${(leave - BEND).toFixed(1)} ${y}H${end}`;
     },
   };
 }
@@ -82,7 +93,7 @@ export function Connections() {
         <svg ref={lines} aria-hidden="true" width={width} height={shape.height} fill="none" className="pointer-events-none absolute top-0 left-0">
           {threads.map((thread) => (
             <g key={projects[thread].id} className={thread === HANDSHAKE ? '[--thread:var(--accent)]' : '[--thread:var(--line)]'}>
-              <path d={shape.path(thread)} stroke="var(--thread)" strokeWidth={thread === HANDSHAKE ? 3 : width < 768 ? 1.2 : 2} />
+              <path d={shape.path(thread)} stroke="var(--thread)" strokeWidth={thread === HANDSHAKE ? 3 : 1.5} strokeOpacity={thread === HANDSHAKE ? 1 : SHADES[thread % SHADES.length]} />
               <circle cx={shape.end} cy={shape.row(thread)} r={thread === HANDSHAKE ? 6 : 4} fill="var(--thread)" />
             </g>
           ))}
