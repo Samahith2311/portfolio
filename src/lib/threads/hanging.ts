@@ -63,6 +63,12 @@ export function drawHanging(ctx: CanvasRenderingContext2D, hanger: Hanger, marks
       const [x, end] = [across(hanger, thread), down(hanger, days[0][0])];
       if (!strings?.isBent(thread)) {
         ctx.fillRect(x - weight / 2, reached, weight, end - reached);
+        /* Below its first commit a thread carries on, fainter, to the foot of the drawing and the project beyond. */
+        if (until >= activeDays[DAYS - 1]) {
+          ctx.globalAlpha = 0.45;
+          ctx.fillRect(x - weight / 2, end, weight, hanger.bottom - end);
+          ctx.globalAlpha = 1;
+        }
         return;
       }
       ctx.beginPath();
