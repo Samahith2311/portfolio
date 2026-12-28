@@ -1,6 +1,6 @@
 # samahith's portfolio
 
-A Next.js site, exported as static files. The hero hangs my 36 projects from my name as threads, with one mark for each day I committed. Scrolling on from there flies the threads in from far back, oldest first.
+A Next.js site, exported as static files. The hero hangs my 36 projects from my name as threads, with one mark for each day I committed. Further down, each project swings into the list in 3D as you reach it.
 
 ## Run it
 
